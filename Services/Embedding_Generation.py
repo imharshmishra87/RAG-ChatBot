@@ -1,79 +1,84 @@
-
 from Vectordb.pinecone_config import pineconevectorstore
-vectorstore=pineconevectorstore()
+
+vectorstore = pineconevectorstore()
+
+
+def get_pinecone_namespace(tenant_id: str | None) -> str:
+    if not tenant_id or tenant_id == "default":
+        return ""
+    return tenant_id
 
 
 class BaseVectorstore:
-    def adddocuments(self,documents):
+    def adddocuments(self, documents, tenant_id: str = "default"):
         pass
 
-    def similarity_search(self,query:str,course_id:str,video_id:str):
+    def similarity_search(self, query: str, course_id: str, video_id: str, tenant_id: str = "default"):
         pass
 
-    def deletecourse(self,documents):
+    def deletecourse(self, course_id: str, tenant_id: str = "default"):
         pass
 
-    def updatecourse(self,documents):
+    def updatecourse(self, documents, tenant_id: str = "default"):
         pass
 
-    def deletevideocourse(self,documents):
+    def deletevideocourse(self, course_id: str, video_id: str, tenant_id: str = "default"):
         pass
-
 
 
 class Repository(BaseVectorstore):
 
-    def adddocuments(self, documents):
-
+    def adddocuments(self, documents, tenant_id: str = "default"):
         if not documents:
-            return ValueError("Chunks not found")
-        
+            raise ValueError("Chunks not found")
 
-        vectorstore.add_documents(documents=documents)
+        ns = get_pinecone_namespace(tenant_id)
+        vectorstore.add_documents(documents=documents, namespace=ns)
 
         return {
-            "Status":"Success",
-            "Message":"Embeddings are successfully stored in the Database"
+            "Status": "Success",
+            "Message": "Embeddings are successfully stored in the Database",
         }
-    
-    def similarity_search(self, query, course_id, video_id):
 
-        match=vectorstore.similarity_search(
-        query=query,
-        filter={"course_id":course_id,"video_id":video_id}
+    def similarity_search(
+        self, query: str, course_id: str, video_id: str, tenant_id: str = "default"
+    ):
+        ns = get_pinecone_namespace(tenant_id)
+        match = vectorstore.similarity_search(
+            query=query,
+            filter={"course_id": course_id, "video_id": video_id},
+            namespace=ns,
         )
         if not match:
-            raise ValueError("Could not find the content either the particular video or course does not exists in the database")
+            raise ValueError(
+                "Could not find the content either the particular video or course does not exists in the database"
+            )
         return match
 
-    def deletevideocourse(self, course_id, video_id):
-                vectorstore.delete(
-                    filter={"video_id":video_id,"course_id":course_id}
-                )
+    def deletevideocourse(
+        self, course_id: str, video_id: str, tenant_id: str = "default"
+    ):
+        ns = get_pinecone_namespace(tenant_id)
+        vectorstore.delete(
+            filter={"video_id": video_id, "course_id": course_id},
+            namespace=ns,
+        )
 
-    def deletecourse(self, course_id):
-        match=vectorstore.similarity_search(
-        query=".",
-        k=1,
-        filter={"course_id": course_id}
+    def deletecourse(self, course_id: str, tenant_id: str = "default"):
+        ns = get_pinecone_namespace(tenant_id)
+        match = vectorstore.similarity_search(
+            query=".",
+            k=1,
+            filter={"course_id": course_id},
+            namespace=ns,
         )
 
         if not match:
-            raise ValueError("Could not find the desired course, it does not exists in the database")
-        
+            raise ValueError(
+                "Could not find the desired course, it does not exists in the database"
+            )
+
         vectorstore.delete(
-        filter={"course_id":course_id}
+            filter={"course_id": course_id},
+            namespace=ns,
         )
-        
-
-
-            
-
-        
-    
-    
-
-
-
-        
-

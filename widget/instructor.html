@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instructor Studio - EduPlatform</title>
+  <style>
+    :root {
+      --lms-bg: #f8fafc;
+      --lms-surface: #ffffff;
+      --lms-text: #0f172a;
+      --lms-muted: #64748b;
+      --lms-border: #e2e8f0;
+      --lms-primary: #2563eb;
+      --lms-success: #059669;
+      --lms-purple: #7c3aed;
+      --lms-purple-hover: #6d28d9;
+      --lms-danger: #dc2626;
+      --lms-danger-hover: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--lms-bg);
+      color: var(--lms-text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .lms-nav {
+      background-color: var(--lms-surface);
+      border-bottom: 1px solid var(--lms-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lms-brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--lms-purple);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lms-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-link:hover { text-decoration: underline; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: var(--lms-purple);
+      font-weight: 600;
+    }
+
+    .lms-btn-secondary {
+      background-color: transparent;
+      color: var(--lms-muted);
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lms-btn-secondary:hover { background-color: #f1f5f9; color: var(--lms-text); }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-desc {
+      font-size: 14px;
+      color: var(--lms-muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--lms-border);
+      padding-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .http-badge {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .http-badge.post { background-color: #dbeafe; color: #1e40af; }
+    .http-badge.put { background-color: #fef3c7; color: #92400e; }
+    .http-badge.delete { background-color: #fee2e2; color: #991b1b; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background-color: #f8fafc;
+      transition: border 0.15s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--lms-purple);
+      background-color: white;
+    }
+
+    .form-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-size: 11px;
+      background-color: #f1f5f9;
+      border: 1px solid var(--lms-border);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      color: var(--lms-muted);
+    }
+    .preset-btn:hover { background-color: #e2e8f0; color: var(--lms-text); }
+
+    .btn-purple {
+      background-color: var(--lms-purple);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-purple:hover { background-color: var(--lms-purple-hover); }
+
+    .btn-danger {
+      background-color: var(--lms-danger);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-danger:hover { background-color: var(--lms-danger-hover); }
+
+    /* Console */
+    .console-section {
+      background-color: #0f172a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
+
+    .console-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .console-output {
+      background-color: #1e293b;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #38bdf8;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="lms-nav">
+    <div class="nav-left">
+      <div class="lms-brand">👨‍🏫 EduPlatform Instructor Studio</div>
+      <a href="./courses.html" class="nav-link">← View Student LMS & Courses</a>
+      <a href="./admin.html" class="nav-link hidden" id="link-admin" style="color: var(--lms-danger);">🛡️ Admin Console</a>
+    </div>
+
+    <div class="nav-right">
+      <span class="user-badge" id="user-badge">Loading Instructor...</span>
+      <button type="button" class="lms-btn-secondary" id="btn-sign-out">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Lecture Transcript Studio</h1>
+      <p class="page-desc">
+        Upload, update, and vectorize lecture transcripts into Pinecone with automatic recursive character splitting and dense embedding generation.
+      </p>
+    </div>
+
+    <div class="cards-grid">
+      <!-- 1. Upload Lecture Transcript -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Upload New Lecture Transcript</span>
+          <span class="http-badge post">POST /Instructor/upload</span>
+        </div>
+
+        <form id="form-upload">
+          <div class="form-group">
+            <label class="form-label" for="upload-course-id">Course ID</label>
+            <input type="text" id="upload-course-id" class="form-input" value="genai_bootcamp_2026" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="upload-video-id">Video ID</label>
+            <input type="text" id="upload-video-id" class="form-input" value="yt_rag_course_103" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="upload-video-title">Video Title</label>
+            <input type="text" id="upload-video-title" class="form-input" value="Advanced RAG Ingestion & Chunking" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="upload-transcript">Transcript (min 100 characters)</label>
+            <textarea id="upload-transcript" class="form-textarea" required placeholder="Paste full video transcript..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="preset-btn" id="btn-load-preset-upload">
+              📄 Load Sample RAG Transcript
+            </button>
+            <button type="submit" class="btn-purple">
+              Chunk & Embed into Pinecone
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 2. Update Lecture Transcript -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Update Lecture Transcript</span>
+          <span class="http-badge put">PUT /Instructor/course/{c}/video/{v}</span>
+        </div>
+
+        <form id="form-update">
+          <div class="form-group">
+            <label class="form-label" for="update-course-id">Course ID</label>
+            <input type="text" id="update-course-id" class="form-input" value="genai_bootcamp_2026" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="update-video-id">Video ID</label>
+            <input type="text" id="update-video-id" class="form-input" value="yt_rag_course_101" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="update-transcript">Updated Transcript (min 100 characters)</label>
+            <textarea id="update-transcript" class="form-textarea" required placeholder="Enter revised transcript..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="preset-btn" id="btn-load-preset-update">
+              📄 Load Revised Transcript
+            </button>
+            <button type="submit" class="btn-purple">
+              Update Vectors
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 3. Delete Video Transcript -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Delete Lecture Video</span>
+          <span class="http-badge delete">DELETE /Instructor/course/{c}/video/{v}</span>
+        </div>
+
+        <form id="form-delete">
+          <p style="font-size: 13px; color: var(--lms-muted);">
+            Deletes all vector embeddings for a specific video lecture from Pinecone. Other lectures in the course remain active.
+          </p>
+
+          <div class="form-group" style="margin-top: 10px;">
+            <label class="form-label" for="delete-course-id">Course ID</label>
+            <input type="text" id="delete-course-id" class="form-input" value="genai_bootcamp_2026" required>
+          </div>
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label class="form-label" for="delete-video-id">Video ID</label>
+            <input type="text" id="delete-video-id" class="form-input" value="yt_rag_course_103" required>
+          </div>
+
+          <div class="form-actions" style="margin-top: 16px;">
+            <span></span>
+            <button type="submit" class="btn-danger">
+              Delete Video Vectors
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Live Output Terminal -->
+    <div class="console-section">
+      <div class="console-header">
+        <span class="console-title">🖥️ Live API Output Console</span>
+        <button type="button" class="preset-btn" id="btn-clear-log" style="background:#334155;color:#e2e8f0;">Clear Log</button>
+      </div>
+      <pre class="console-output" id="console-output">Ready. Submit an action above to inspect live API responses.</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { addOrUpdateVideoInCatalog, removeVideoFromCatalog } from "./js/catalog.js";
+
+    const API_BASE = "http://127.0.0.1:8000";
+
+    // 1. ROUTE GUARD: Check Authentication & Instructor/Admin Role
+    const token = localStorage.getItem("course_assistant_token");
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("course_assistant_user") || "null");
+    } catch {}
+
+    if (!token || !user) {
+      window.location.href = "./login.html";
+    }
+
+    const role = (user.role || "").toLowerCase();
+    if (role !== "instructor" && role !== "admin") {
+      alert(`Access Denied: Your account role is "${user.role}". The Instructor Studio is restricted to Instructors and Administrators.`);
+      window.location.href = "./courses.html";
+    }
+
+    document.getElementById("user-badge").textContent = `${user.email} [${user.role}]`;
+    if (role === "admin") {
+      document.getElementById("link-admin").classList.remove("hidden");
+    }
+
+    // Sign out
+    document.getElementById("btn-sign-out").addEventListener("click", () => {
+      localStorage.removeItem("course_assistant_token");
+      localStorage.removeItem("course_assistant_user");
+      window.location.href = "./login.html";
+    });
+
+    // 2. CONSOLE LOGGER HELPER
+    const consoleOutput = document.getElementById("console-output");
+    function logResponse(method, path, status, data, durationMs) {
+      const time = new Date().toLocaleTimeString();
+      const statusText = status >= 200 && status < 300 ? `✅ ${status} OK` : `❌ ${status} ERROR`;
+      const entry = `[${time}] ${method} ${path} -> ${statusText} (${durationMs}ms)\n${JSON.stringify(data, null, 2)}\n\n`;
+      consoleOutput.textContent = entry + consoleOutput.textContent;
+    }
+
+    document.getElementById("btn-clear-log").addEventListener("click", () => {
+      consoleOutput.textContent = "Log cleared.";
+    });
+
+    // 3. PRESETS
+    document.getElementById("btn-load-preset-upload").addEventListener("click", () => {
+      document.getElementById("upload-transcript").value =
+        "Welcome to the lecture on Advanced RAG Ingestion and Chunking with FastAPI. In this session, we examine how RecursiveCharacterTextSplitter operates by segmenting documents based on paragraph, newline, and space boundaries to maintain semantic grounding. Once split, chunks are converted into dense vector representations using text embeddings models and stored with metadata filters in Pinecone. This ensures each student query searches strictly within the targeted course and video lecture without cross-talk.";
+    });
+
+    document.getElementById("btn-load-preset-update").addEventListener("click", () => {
+      document.getElementById("update-transcript").value =
+        "Updated Revision: In this updated lecture, we explore optimized sliding window chunking with 10% overlap to preserve contextual continuity across chunk boundaries. This eliminates loss of information when concepts span across multiple split segments. All embeddings are stored in Pinecone with strict video-level filtering to power reliable, real-time AI responses.";
+    });
+
+    // 4. API ACTIONS
+    // Form 1: Upload
+    document.getElementById("form-upload").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById("upload-course-id").value.trim();
+      const videoId = document.getElementById("upload-video-id").value.trim();
+      const videoTitle = document.getElementById("upload-video-title").value.trim();
+      const transcript = document.getElementById("upload-transcript").value.trim();
+
+      if (transcript.length < 100) {
+        alert("Transcript must be at least 100 characters long to allow semantic chunking.");
+        return;
+      }
+
+      const payload = { course_id: courseId, video_id: videoId, video_title: videoTitle, transcript };
+      const start = Date.now();
+
+      try {
+        const res = await fetch(`${API_BASE}/Instructor/upload`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        logResponse("POST", "/Instructor/upload", res.status, data, Date.now() - start);
+
+        if (res.ok) {
+          // Synchronize with shared Course Catalog so Students instantly see the new video
+          addOrUpdateVideoInCatalog({
+            courseId,
+            videoId,
+            videoTitle
+          });
+          alert(`✅ Success: Video "${videoTitle}" uploaded and vectorized in Pinecone!\nIt is now live in the Student LMS course playlist.`);
+        }
+      } catch (err) {
+        logResponse("POST", "/Instructor/upload", 0, { error: err.message }, Date.now() - start);
+      }
+    });
+
+    // Form 2: Update
+    document.getElementById("form-update").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById("update-course-id").value.trim();
+      const videoId = document.getElementById("update-video-id").value.trim();
+      const transcript = document.getElementById("update-transcript").value.trim();
+
+      if (transcript.length < 100) {
+        alert("Updated transcript must be at least 100 characters long.");
+        return;
+      }
+
+      const payload = { course_id: courseId, video_id: videoId, transcript };
+      const start = Date.now();
+
+      try {
+        const res = await fetch(`${API_BASE}/Instructor/course/${encodeURIComponent(courseId)}/video/${encodeURIComponent(videoId)}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        logResponse("PUT", `/Instructor/course/${courseId}/video/${videoId}`, res.status, data, Date.now() - start);
+
+        if (res.ok) {
+          addOrUpdateVideoInCatalog({ courseId, videoId });
+          alert(`✅ Success: Video "${videoId}" updated in Pinecone and synced to Student LMS!`);
+        }
+      } catch (err) {
+        logResponse("PUT", `/Instructor/course/${courseId}/video/${videoId}`, 0, { error: err.message }, Date.now() - start);
+      }
+    });
+
+    // Form 3: Delete
+    document.getElementById("form-delete").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById("delete-course-id").value.trim();
+      const videoId = document.getElementById("delete-video-id").value.trim();
+
+      if (!confirm(`Are you sure you want to delete video "${videoId}" from course "${courseId}"?`)) return;
+
+      const start = Date.now();
+      try {
+        const res = await fetch(`${API_BASE}/Instructor/course/${encodeURIComponent(courseId)}/video/${encodeURIComponent(videoId)}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        logResponse("DELETE", `/Instructor/course/${courseId}/video/${videoId}`, res.status, data, Date.now() - start);
+
+        if (res.ok) {
+          removeVideoFromCatalog({ courseId, videoId });
+          alert(`🗑️ Video "${videoId}" deleted from Pinecone and removed from Student LMS.`);
+        }
+      } catch (err) {
+        logResponse("DELETE", `/Instructor/course/${courseId}/video/${videoId}`, 0, { error: err.message }, Date.now() - start);
+      }
+    });
+  </script>
+</body>
+</html>

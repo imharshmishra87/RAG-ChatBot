@@ -90,9 +90,10 @@ def get_current_user(token:str=Depends(get_token_from_cookies),db:Session=Depend
             status_code=status.HTTP_401_UNAUTHORIZED
         )
     
-def required_role(required_role:str):
-    def role_checker(current_user:str=Depends(get_current_user)):
-        if required_role!=current_user.role:
+def required_role(required_role: str):
+    def role_checker(current_user=Depends(get_current_user)):
+        user_role = getattr(current_user, "role", "") or ""
+        if required_role.lower() != user_role.lower():
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You are not authorized to access this route"

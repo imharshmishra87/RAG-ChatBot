@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Governance Console - EduPlatform</title>
+  <style>
+    :root {
+      --lms-bg: #f8fafc;
+      --lms-surface: #ffffff;
+      --lms-text: #0f172a;
+      --lms-muted: #64748b;
+      --lms-border: #e2e8f0;
+      --lms-primary: #2563eb;
+      --lms-purple: #7c3aed;
+      --lms-danger: #dc2626;
+      --lms-danger-hover: #b91c1c;
+      --lms-success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--lms-bg);
+      color: var(--lms-text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .lms-nav {
+      background-color: var(--lms-surface);
+      border-bottom: 1px solid var(--lms-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lms-brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--lms-danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lms-primary);
+      text-decoration: none;
+    }
+    .nav-link:hover { text-decoration: underline; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--lms-danger);
+      font-weight: 600;
+    }
+
+    .lms-btn-secondary {
+      background-color: transparent;
+      color: var(--lms-muted);
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lms-btn-secondary:hover { background-color: #f1f5f9; color: var(--lms-text); }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-desc {
+      font-size: 14px;
+      color: var(--lms-muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card.danger-card {
+      border-color: #fecaca;
+      background-color: #fffaf0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--lms-border);
+      padding-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .http-badge {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .http-badge.delete { background-color: #fee2e2; color: #991b1b; }
+    .http-badge.audit { background-color: #e0e7ff; color: #3730a3; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .form-input {
+      width: 100%;
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background-color: white;
+      transition: border 0.15s ease;
+    }
+    .form-input:focus {
+      border-color: var(--lms-danger);
+    }
+
+    .preset-btn {
+      font-size: 11px;
+      background-color: #f1f5f9;
+      border: 1px solid var(--lms-border);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      color: var(--lms-muted);
+    }
+    .preset-btn:hover { background-color: #e2e8f0; color: var(--lms-text); }
+
+    .btn-danger {
+      background-color: var(--lms-danger);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-danger:hover { background-color: var(--lms-danger-hover); }
+
+    .btn-audit {
+      background-color: transparent;
+      color: var(--lms-text);
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-audit:hover {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    /* Console */
+    .console-section {
+      background-color: #0f172a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
+
+    .console-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .console-output {
+      background-color: #1e293b;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #f43f5e;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="lms-nav">
+    <div class="nav-left">
+      <div class="lms-brand">🛡️ EduPlatform Admin Console</div>
+      <a href="./courses.html" class="nav-link">← Student LMS</a>
+      <a href="./instructor.html" class="nav-link" style="color: var(--lms-purple);">👨‍🏫 Instructor Studio</a>
+    </div>
+
+    <div class="nav-right">
+      <span class="user-badge" id="user-badge">Loading Admin...</span>
+      <button type="button" class="lms-btn-secondary" id="btn-sign-out">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Platform Governance & Vector Store Administration</h1>
+      <p class="page-desc">
+        Perform platform-wide index maintenance. Purge entire course vector catalogs from Pinecone or verify Role-Based Access Control (RBAC) boundaries.
+      </p>
+    </div>
+
+    <div class="cards-grid">
+      <!-- 1. Purge Course Catalog -->
+      <div class="card danger-card">
+        <div class="card-header">
+          <span class="card-title" style="color: var(--lms-danger);">Purge Entire Course Catalog</span>
+          <span class="http-badge delete">DELETE /admin/course/{c}</span>
+        </div>
+
+        <form id="form-admin-purge">
+          <p style="font-size: 13px; color: var(--lms-danger); font-weight: 500;">
+            ⚠️ High-Risk Action: Purging a course permanently deletes all vectorized embeddings across all video lectures in that course from the Pinecone vector index.
+          </p>
+
+          <div class="form-group" style="margin-top: 10px;">
+            <label class="form-label" for="admin-course-id">Target Course ID to Purge</label>
+            <input type="text" id="admin-course-id" class="form-input" value="test_course" required>
+          </div>
+
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+            <button type="button" class="preset-btn" onclick="document.getElementById('admin-course-id').value='test_course'">test_course</button>
+            <button type="button" class="preset-btn" onclick="document.getElementById('admin-course-id').value='temporary_workshop'">temporary_workshop</button>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
+            <button type="submit" class="btn-danger">
+              ⚠️ Purge Course from Pinecone
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 2. Security RBAC Verification -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Security & Role Enforcement (RBAC)</span>
+          <span class="http-badge audit">RBAC AUDIT</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--lms-muted);">
+          Validate that non-admin accounts calling this route receive an immediate <strong>403 Forbidden</strong> response from FastAPI.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+          <button type="button" class="btn-audit" id="btn-test-student">
+            🛡️ Test Forbidden Access as Student (Expect 403)
+          </button>
+          <button type="button" class="btn-audit" id="btn-test-instructor">
+            🛡️ Test Forbidden Access as Instructor (Expect 403)
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. CaaS Multi-Tenant & API Key Manager -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <span class="card-title">🔑 CaaS Multi-Tenant Organizations & API Keys</span>
+          <span class="http-badge" style="background:#f3e8ff;color:#7c3aed;border:1px solid #d8b4fe;">MULTI-TENANT CAAS</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--lms-muted);">
+          Create independent tenant namespaces for 3rd-party LMS platforms (Canvas, Teachable, WordPress) and mint programmatic ingestion API keys (<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">caas_live_...</code>).
+        </p>
+
+        <form id="form-create-tenant" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; margin-top: 14px; align-items: flex-end;">
+          <div class="form-group">
+            <label class="form-label" for="tenant-slug">Tenant Slug (ID)</label>
+            <input type="text" id="tenant-slug" class="form-input" placeholder="e.g. acme_academy" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tenant-name">Organization Name</label>
+            <input type="text" id="tenant-name" class="form-input" placeholder="e.g. Acme Academy" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tenant-domains">Allowed Domains (CORS)</label>
+            <input type="text" id="tenant-domains" class="form-input" value="*" required>
+          </div>
+          <button type="submit" class="lms-btn-secondary" style="background:var(--lms-purple);color:white;border:none;padding:10px 16px;height:40px;border-radius:8px;cursor:pointer;">
+            + Mint API Key
+          </button>
+        </form>
+
+        <div id="tenant-key-display" style="display:none; margin-top:14px; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px 16px; border-radius:8px;">
+          <div style="font-size:12px; font-weight:600; color:#166534; margin-bottom:4px;">
+            🎉 Tenant Created! Hand this secret API Key to the client organization:
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="text" id="minted-api-key" readonly style="flex:1; background:#fff; border:1px solid #86efac; border-radius:6px; padding:6px 10px; font-family:monospace; font-size:13px; color:#14532d;">
+            <button type="button" id="btn-copy-key" class="preset-btn" style="background:#15803d;color:#fff;border:none;">Copy Key</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:600; text-transform:uppercase; color:var(--lms-muted);">Registered Tenants</span>
+            <button type="button" id="btn-refresh-tenants" class="preset-btn">↻ Refresh List</button>
+          </div>
+          <div id="tenants-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px;">
+            <div style="font-size:13px; color:var(--lms-muted);">Loading active tenants...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Audit Console -->
+    <div class="console-section">
+      <div class="console-header">
+        <span class="console-title">🖥️ Administrator API Audit Log</span>
+        <button type="button" class="preset-btn" id="btn-clear-log" style="background:#334155;color:#e2e8f0;">Clear Log</button>
+      </div>
+      <pre class="console-output" id="console-output">Ready. Perform an administrative operation to inspect audit logs.</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { removeCourseFromCatalog, getCourseCatalog } from "./js/catalog.js";
+
+    const API_BASE = "http://127.0.0.1:8000";
+
+    // 1. ROUTE GUARD: Check Authentication & Admin Role
+    const token = localStorage.getItem("course_assistant_token");
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("course_assistant_user") || "null");
+    } catch {}
+
+    if (!token || !user) {
+      window.location.href = "./login.html";
+    }
+
+    const role = (user.role || "").toLowerCase();
+    if (role !== "admin") {
+      alert(`Access Denied: Your account role is "${user.role}". The Admin Console is restricted to Administrators only.`);
+      window.location.href = "./courses.html";
+    }
+
+    document.getElementById("user-badge").textContent = `${user.email} [${user.role}]`;
+
+    // Sign out
+    document.getElementById("btn-sign-out").addEventListener("click", () => {
+      localStorage.removeItem("course_assistant_token");
+      localStorage.removeItem("course_assistant_user");
+      window.location.href = "./login.html";
+    });
+
+    // 2. CONSOLE LOGGER
+    const consoleOutput = document.getElementById("console-output");
+    function logResponse(method, path, status, data, durationMs) {
+      const time = new Date().toLocaleTimeString();
+      const statusText = status >= 200 && status < 300 ? `✅ ${status} OK` : `❌ ${status} BLOCKED/ERROR`;
+      const entry = `[${time}] ${method} ${path} -> ${statusText} (${durationMs}ms)\n${JSON.stringify(data, null, 2)}\n\n`;
+      consoleOutput.textContent = entry + consoleOutput.textContent;
+    }
+
+    document.getElementById("btn-clear-log").addEventListener("click", () => {
+      consoleOutput.textContent = "Log cleared.";
+    });
+
+    // 3. PURGE COURSE ACTION
+    document.getElementById("form-admin-purge").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const courseId = document.getElementById("admin-course-id").value.trim();
+
+      if (!confirm(`⚠️ DANGER: You are about to permanently purge the course "${courseId}" from Pinecone. Continue?`)) {
+        return;
+      }
+
+      const start = Date.now();
+      try {
+        const res = await fetch(`${API_BASE}/admin/course/${encodeURIComponent(courseId)}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        logResponse("DELETE", `/admin/course/${courseId}`, res.status, data, Date.now() - start);
+
+        if (res.ok) {
+          removeCourseFromCatalog(courseId);
+          alert(`🗑️ Course "${courseId}" purged from Pinecone and removed from the active catalog.`);
+        }
+      } catch (err) {
+        logResponse("DELETE", `/admin/course/${courseId}`, 0, { error: err.message }, Date.now() - start);
+      }
+    });
+
+    // 4. RBAC SECURITY AUDIT TESTS
+    document.getElementById("btn-test-student").addEventListener("click", async () => {
+      const start = Date.now();
+      try {
+        const sso = await fetch(`${API_BASE}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "username=student@example.com&password=Password123!"
+        });
+        const ssoData = await sso.json();
+
+        const res = await fetch(`${API_BASE}/admin/course/test_course`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${ssoData.access_token}` }
+        });
+
+        const data = await res.json();
+        logResponse("RBAC AUDIT [Student Token -> Admin Route]", "/admin/course/test_course", res.status, data, Date.now() - start);
+      } catch (err) {
+        logResponse("RBAC AUDIT", "/admin/course/test_course", 0, { error: err.message }, Date.now() - start);
+      }
+    });
+
+    document.getElementById("btn-test-instructor").addEventListener("click", async () => {
+      const start = Date.now();
+      try {
+        const sso = await fetch(`${API_BASE}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "username=john.doe@example.com&password=Password123!"
+        });
+        const ssoData = await sso.json();
+
+        const res = await fetch(`${API_BASE}/admin/course/test_course`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${ssoData.access_token}` }
+        });
+
+        const data = await res.json();
+        logResponse("RBAC AUDIT [Instructor Token -> Admin Route]", "/admin/course/test_course", res.status, data, Date.now() - start);
+      } catch (err) {
+        logResponse("RBAC AUDIT", "/admin/course/test_course", 0, { error: err.message }, Date.now() - start);
+      }
+    });
+
+    // 5. CAAS TENANT & API KEY MANAGEMENT
+    const tenantKeyDisplay = document.getElementById("tenant-key-display");
+    const mintedApiKeyInput = document.getElementById("minted-api-key");
+    const tenantsListEl = document.getElementById("tenants-list");
+
+    async function loadTenants() {
+      try {
+        const res = await fetch(`${API_BASE}/admin/tenants`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Failed to load tenants");
+        const list = await res.json();
+        if (list.length === 0) {
+          tenantsListEl.innerHTML = `<div style="font-size:13px; color:var(--lms-muted);">No external tenants registered yet.</div>`;
+          return;
+        }
+        tenantsListEl.innerHTML = list.map(t => `
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
+            <div style="font-size:13px; font-weight:600; color:#0f172a;">${escapeHtml(t.name)}</div>
+            <div style="font-size:11px; font-family:monospace; color:#6366f1;">namespace: ${escapeHtml(t.tenant_id)}</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">Domains: ${escapeHtml(t.allowed_domains)}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        tenantsListEl.innerHTML = `<div style="font-size:12px; color:#ef4444;">${err.message}</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    document.getElementById("btn-refresh-tenants").addEventListener("click", loadTenants);
+    loadTenants();
+
+    document.getElementById("form-create-tenant").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const slug = document.getElementById("tenant-slug").value.trim();
+      const name = document.getElementById("tenant-name").value.trim();
+      const domains = document.getElementById("tenant-domains").value.trim() || "*";
+
+      const start = Date.now();
+      try {
+        const res = await fetch(`${API_BASE}/admin/tenants`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            tenant_id: slug,
+            name: name,
+            allowed_domains: domains
+          })
+        });
+
+        const data = await res.json();
+        logResponse("POST", "/admin/tenants", res.status, data, Date.now() - start);
+
+        if (res.ok) {
+          mintedApiKeyInput.value = data.api_key;
+          tenantKeyDisplay.style.display = "block";
+          document.getElementById("form-create-tenant").reset();
+          loadTenants();
+        } else {
+          alert(`Error creating tenant: ${data.detail || "Request failed"}`);
+        }
+      } catch (err) {
+        logResponse("POST", "/admin/tenants", 0, { error: err.message }, Date.now() - start);
+      }
+    });
+
+    document.getElementById("btn-copy-key").addEventListener("click", () => {
+      mintedApiKeyInput.select();
+      navigator.clipboard.writeText(mintedApiKeyInput.value);
+      document.getElementById("btn-copy-key").textContent = "Copied! ✓";
+      setTimeout(() => {
+        document.getElementById("btn-copy-key").textContent = "Copy Key";
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

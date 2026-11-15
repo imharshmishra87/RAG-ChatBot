@@ -4,10 +4,14 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from dotenv import load_dotenv
 import os
 
+import torch
+
 load_dotenv()
 
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
 try:
-    model=HuggingFaceEmbeddings(model_name='sentence-transformers/all-MiniLM-L6-v2',model_kwargs={'device':0})
+    model=HuggingFaceEmbeddings(model_name='sentence-transformers/all-MiniLM-L6-v2',model_kwargs={'device':device})
 except Exception as e:
     raise RuntimeError(f"Failed to initialize local model weights: {e}")
     

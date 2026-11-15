@@ -1,27 +1,52 @@
-from fastapi import  FastAPI
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from Core.database import engine, base
 from scheduler import scheduler
-from routers import admin, chat, instructor,auth
+from routers import admin, chat, instructor, auth, caas_api
 from contextlib import asynccontextmanager
-
-base.metadata.create_all(bind=engine)
+from sqlalchemy import text
 
 @asynccontextmanager
-async def scheduler_func(app:FastAPI):
+async def scheduler_func(app: FastAPI):
+    try:
+        base.metadata.create_all(bind=engine)
+        with engine.connect() as conn:
+            conn.execute(text("ALTER TABLE chatmessages ALTER COLUMN user_id DROP NOT NULL;"))
+            conn.execute(text("ALTER TABLE chatmessages ADD COLUMN IF NOT EXISTS tenant_id VARCHAR DEFAULT 'default';"))
+            conn.execute(text("ALTER TABLE chatmessages ADD COLUMN IF NOT EXISTS external_user_id VARCHAR;"))
+            conn.commit()
+    except Exception as e:
+        print(f"Database initialization warning: {e}")
     print("Scheduler Started")
     scheduler.start()
 
     yield
-    print("Scheduler Stoped")
+    print("Scheduler Stopped")
     scheduler.shutdown()
 
 
-app=FastAPI(title="Course Simplifier",lifespan=scheduler_func)
+app = FastAPI(title="Course Simplifier", lifespan=scheduler_func)
+
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(chat.router)
 app.include_router(instructor.router)
-app.include_router(admin .router)
+app.include_router(admin.router)
 app.include_router(auth.router)
+app.include_router(caas_api.router)
 
 @app.get('/')
 def home():

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses & Video Player - EduPlatform LMS</title>
+  <style>
+    :root {
+      --lms-bg: #f8fafc;
+      --lms-surface: #ffffff;
+      --lms-text: #0f172a;
+      --lms-muted: #64748b;
+      --lms-border: #e2e8f0;
+      --lms-primary: #2563eb;
+      --lms-primary-hover: #1d4ed8;
+      --lms-success: #059669;
+      --lms-purple: #7c3aed;
+      --lms-danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--lms-bg);
+      color: var(--lms-text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .lms-nav {
+      background-color: var(--lms-surface);
+      border-bottom: 1px solid var(--lms-border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .lms-brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--lms-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .course-select-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .course-select-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lms-muted);
+    }
+
+    .lms-select {
+      background-color: white;
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--lms-text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--lms-primary);
+      font-weight: 600;
+    }
+
+    .role-link-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .role-link-btn.instructor {
+      background-color: #f5f3ff;
+      color: var(--lms-purple);
+      border: 1px solid #ddd6fe;
+    }
+    .role-link-btn.instructor:hover { background-color: #ede9fe; }
+
+    .role-link-btn.admin {
+      background-color: #fef2f2;
+      color: var(--lms-danger);
+      border: 1px solid #fecaca;
+    }
+    .role-link-btn.admin:hover { background-color: #fee2e2; }
+
+    .lms-btn-secondary {
+      background-color: transparent;
+      color: var(--lms-muted);
+      border: 1px solid var(--lms-border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lms-btn-secondary:hover {
+      background-color: #f1f5f9;
+      color: var(--lms-text);
+    }
+
+    /* Course Layout */
+    .course-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+      padding: 24px;
+      height: calc(100vh - 64px);
+      min-height: 600px;
+    }
+
+    .video-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .mock-video-player {
+      position: relative;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 12px;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .play-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .play-btn:hover {
+      transform: scale(1.08);
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .player-overlay-title {
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .video-details {
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .video-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .video-desc {
+      font-size: 13px;
+      color: var(--lms-muted);
+      line-height: 1.6;
+    }
+
+    .playlist-section {
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .playlist-heading {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--lms-text);
+    }
+
+    .playlist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid var(--lms-border);
+      border-radius: 8px;
+      background-color: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .playlist-item:hover {
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .playlist-item.active {
+      background-color: #e0e7ff;
+      border-color: #818cf8;
+      font-weight: 600;
+      color: #312e81;
+    }
+
+    .playlist-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .playlist-item-index {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .playlist-item.active .playlist-item-index {
+      background-color: #4f46e5;
+      color: white;
+    }
+
+    .playlist-item-title {
+      font-size: 13px;
+    }
+
+    .playlist-item-duration {
+      font-size: 11px;
+      color: var(--lms-muted);
+    }
+
+    /* Assistant Column (Iframe container) */
+    .assistant-column {
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .assistant-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .course-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .assistant-column {
+        height: 600px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="lms-nav">
+    <div class="nav-left">
+      <div class="lms-brand">🎓 EduPlatform LMS</div>
+
+      <div class="course-select-wrapper">
+        <label for="course-select" class="course-select-label">Active Course:</label>
+        <select id="course-select" class="lms-select"></select>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <!-- Role Navigation links if user has instructor or admin role -->
+      <a href="./instructor.html" class="role-link-btn instructor hidden" id="link-instructor-portal">
+        👨‍🏫 Instructor Studio
+      </a>
+      <a href="./admin.html" class="role-link-btn admin hidden" id="link-admin-portal">
+        🛡️ Admin Console
+      </a>
+
+      <span class="user-badge" id="user-badge">Loading User...</span>
+      <button type="button" class="lms-btn-secondary" id="btn-sign-out">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Main Course Player Layout -->
+  <main class="course-layout">
+    <!-- Video Column -->
+    <section class="video-column">
+      <div class="mock-video-player">
+        <div class="play-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <span class="player-overlay-title" id="player-title">Lecture Video</span>
+      </div>
+
+      <div class="video-details">
+        <h1 class="video-title" id="video-title">Building a YouTube RAG Chatbot with FastAPI</h1>
+        <p class="video-desc" id="video-desc">Lecture details and transcript overview.</p>
+      </div>
+
+      <div class="playlist-section">
+        <h2 class="playlist-heading">Lessons in this Course</h2>
+        <div class="playlist-items" id="playlist-container"></div>
+      </div>
+    </section>
+
+    <!-- Embedded AI Assistant Sidebar -->
+    <aside class="assistant-column" aria-label="Course AI Assistant">
+      <iframe
+        id="assistant-iframe"
+        class="assistant-frame"
+        src="./index.html?course_id=genai_bootcamp_2026&video_id=yt_rag_course_101&title=Building+a+YouTube+RAG+Chatbot+with+FastAPI"
+        title="AI Course Assistant"
+        allow="clipboard-write"
+      ></iframe>
+    </aside>
+  </main>
+
+  <script type="module">
+    import { getCourseCatalog } from "./js/catalog.js";
+
+    // 1. ROUTE GUARD: Verify Authentication
+    const token = localStorage.getItem("course_assistant_token");
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("course_assistant_user") || "null");
+    } catch {}
+
+    if (!token || !user) {
+      window.location.href = "./login.html";
+    }
+
+    // Display User Profile
+    const userBadge = document.getElementById("user-badge");
+    userBadge.textContent = `${user.email} [${user.role || "Student"}]`;
+
+    // Show Instructor / Admin studio buttons if user possesses those roles
+    const userRole = (user.role || "").toLowerCase();
+    if (userRole === "instructor" || userRole === "admin") {
+      document.getElementById("link-instructor-portal").classList.remove("hidden");
+    }
+    if (userRole === "admin") {
+      document.getElementById("link-admin-portal").classList.remove("hidden");
+    }
+
+    // Sign Out
+    document.getElementById("btn-sign-out").addEventListener("click", () => {
+      localStorage.removeItem("course_assistant_token");
+      localStorage.removeItem("course_assistant_user");
+      sessionStorage.removeItem("course_assistant_token");
+      sessionStorage.removeItem("course_assistant_user");
+      window.location.href = "./login.html";
+    });
+
+    // 2. DYNAMIC COURSE CATALOG & PLAYLIST LOGIC
+    let COURSES = getCourseCatalog();
+    let currentCourseIndex = 0;
+    let currentVideoIndex = 0;
+
+    const iframe = document.getElementById("assistant-iframe");
+    const courseSelect = document.getElementById("course-select");
+    const playlistContainer = document.getElementById("playlist-container");
+    const playerTitle = document.getElementById("player-title");
+    const videoTitle = document.getElementById("video-title");
+    const videoDesc = document.getElementById("video-desc");
+
+    function populateCourseDropdown() {
+      courseSelect.innerHTML = "";
+      COURSES = getCourseCatalog();
+
+      if (COURSES.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No courses available";
+        courseSelect.appendChild(opt);
+        return;
+      }
+
+      COURSES.forEach((course, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = course.title || course.id;
+        if (idx === currentCourseIndex) opt.selected = true;
+        courseSelect.appendChild(opt);
+      });
+    }
+
+    courseSelect.addEventListener("change", (e) => {
+      currentCourseIndex = parseInt(e.target.value, 10) || 0;
+      currentVideoIndex = 0;
+      renderPlaylist();
+      switchActiveVideo(currentCourseIndex, currentVideoIndex);
+    });
+
+    function renderPlaylist() {
+      playlistContainer.innerHTML = "";
+      const course = COURSES[currentCourseIndex];
+      if (!course || !course.videos || course.videos.length === 0) {
+        playlistContainer.innerHTML = "<p style='font-size:13px;color:var(--lms-muted);padding:10px;'>No video lessons uploaded for this course yet.</p>";
+        playerTitle.textContent = "No Video Selected";
+        videoTitle.textContent = course ? course.title : "No Course Selected";
+        videoDesc.textContent = "Upload video transcripts in the Instructor Studio to view them here.";
+        return;
+      }
+
+      if (currentVideoIndex >= course.videos.length) {
+        currentVideoIndex = 0;
+      }
+
+      course.videos.forEach((vid, vIdx) => {
+        const item = document.createElement("div");
+        item.className = `playlist-item ${vIdx === currentVideoIndex ? "active" : ""}`;
+
+        item.innerHTML = `
+          <div class="playlist-item-left">
+            <span class="playlist-item-index">${vIdx + 1}</span>
+            <span class="playlist-item-title">${vid.title || vid.id}</span>
+          </div>
+          <span class="playlist-item-duration">${vid.duration || "15:00"}</span>
+        `;
+
+        item.addEventListener("click", () => {
+          if (currentVideoIndex !== vIdx) {
+            currentVideoIndex = vIdx;
+            renderPlaylist();
+            switchActiveVideo(currentCourseIndex, currentVideoIndex);
+          }
+        });
+
+        playlistContainer.appendChild(item);
+      });
+    }
+
+    function switchActiveVideo(courseIdx, videoIdx) {
+      const course = COURSES[courseIdx];
+      if (!course || !course.videos || course.videos.length === 0) return;
+      const video = course.videos[videoIdx] || course.videos[0];
+
+      playerTitle.textContent = video.title || video.id;
+      videoTitle.textContent = video.title || video.id;
+      videoDesc.textContent = video.desc || "Lecture details and transcript overview.";
+
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({
+          type: "SET_LESSON_CONTEXT",
+          course_id: course.id,
+          video_id: video.id,
+          title: video.title || video.id
+        }, "*");
+      }
+    }
+
+    function syncIframeAuth() {
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({
+          type: "SET_AUTH_TOKEN",
+          token: token,
+          user: user
+        }, "*");
+      }
+    }
+
+    // Two-Way Handshake with Assistant Widget
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "ASSISTANT_READY") {
+        console.info("[Courses] Assistant reported ready; transmitting token and context.");
+        syncIframeAuth();
+        switchActiveVideo(currentCourseIndex, currentVideoIndex);
+      }
+    });
+
+    // Auto-refresh when tab gains focus (e.g. after instructor uploads in another tab)
+    window.addEventListener("focus", () => {
+      populateCourseDropdown();
+      renderPlaylist();
+      switchActiveVideo(currentCourseIndex, currentVideoIndex);
+    });
+
+    // Initial render
+    populateCourseDropdown();
+    renderPlaylist();
+    switchActiveVideo(currentCourseIndex, currentVideoIndex);
+  </script>
+</body>
+</html>

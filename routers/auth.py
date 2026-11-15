@@ -1,16 +1,23 @@
-from fastapi import APIRouter, Depends, Cookie, HTTPException,status
-from Validation.DataValidation import Register,RegisterResponse  
-from jose import jwt ,JWTError,ExpiredSignatureError
+from fastapi import APIRouter, Depends, Cookie, HTTPException, status, Response
+from Validation.DataValidation import Register, RegisterResponse  
+from jose import jwt, JWTError, ExpiredSignatureError
 from Core.config import settings
 from fastapi.security import OAuth2PasswordRequestForm
-from fastapi import Response
-from Core.security import generatehash, verifyhash, create_access_tokens,create_refresh_token
+from Core.security import generatehash, verifyhash, create_access_tokens, create_refresh_token, get_current_user
 from sqlalchemy.orm import Session
 from Core.database import get_db
 from Model import model
 
 
-router=APIRouter()
+router = APIRouter()
+
+@router.get("/me")
+def get_me(current_user=Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "role": current_user.role
+    }
 
 
 @router.post("/register" , response_model=RegisterResponse,response_description="Successfully Registered")
@@ -66,12 +73,20 @@ def login(response : Response,form_data:OAuth2PasswordRequestForm=Depends(), db:
     response.set_cookie(
         value=refresh_token,
         key="refresh_token",
-        httponly="True",
-        secure="True",
+        httponly=True,
+        samesite="lax",
         expires=7*24*60*60
     )
 
-    return {"access_token":jwt_token,"token_type":"bearer"}
+    return {
+        "access_token": jwt_token,
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "role": user.role
+        }
+    }
 
 
 @router.post("/refresh")

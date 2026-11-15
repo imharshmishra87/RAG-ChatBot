@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Academy LMS — 3rd-Party Embed Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Host LMS Header */
+    .lms-navbar {
+      height: 64px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .lms-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: #fff;
+    }
+    .lms-brand span {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lms-user-tag {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: #1f2937;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+    }
+
+    /* Main LMS Layout */
+    .lms-main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 32px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+    }
+
+    .video-viewport {
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      position: relative;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .video-viewport iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .lesson-info {
+      margin-top: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .lesson-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .lesson-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .banner-caas {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .banner-caas-icon {
+      font-size: 24px;
+    }
+    .banner-caas h4 {
+      font-size: 14px;
+      color: #e0e7ff;
+      margin-bottom: 4px;
+    }
+    .banner-caas p {
+      font-size: 12.5px;
+      color: #c7d2fe;
+      line-height: 1.5;
+    }
+
+    /* Playlist Sidebar */
+    .sidebar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: fit-content;
+    }
+    .sidebar-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .playlist-item {
+      padding: 12px 14px;
+      background: #1a2234;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .playlist-item:hover {
+      border-color: #3b82f6;
+      background: #1e293b;
+    }
+    .playlist-item.active {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.15);
+    }
+    .playlist-item h5 {
+      font-size: 13.5px;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .playlist-item span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Code Snippet Card */
+    .code-card {
+      margin-top: 24px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .code-card-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    pre {
+      background: #161b22;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: #58a6ff;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mock Third-Party LMS Navigation -->
+  <header class="lms-navbar">
+    <div class="lms-brand">
+      🎓 <span>Apex Academy LMS</span> <span style="font-size: 11px; background:#1e293b; padding: 3px 8px; border-radius: 6px; color:#94a3b8;">Client Platform</span>
+    </div>
+    <div class="lms-user-tag">
+      👤 External Student (Host LMS Session)
+    </div>
+  </header>
+
+  <main class="lms-main">
+    <!-- Left Column: Video Player & Lecture Details -->
+    <div>
+      <div class="video-viewport">
+        <iframe 
+          id="lms-video-frame"
+          src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <div class="lesson-info">
+        <h1 class="lesson-title" id="current-title">Building a YouTube RAG Chatbot with FastAPI</h1>
+        <div class="lesson-meta">
+          <span>Course: <strong id="current-course">genai bootcamp 2026</strong></span>
+          <span>•</span>
+          <span>Lesson ID: <strong id="current-id">yt rag course 101</strong></span>
+          <span>•</span>
+          <span>Status: <strong style="color:var(--green)">Live Lecture</strong></span>
+        </div>
+        <p style="color:var(--text-muted); font-size: 14px;">
+          In this module, students learn how to convert lecture transcripts into Pinecone vector embeddings and stream answers using FastAPI and LangChain Server-Sent Events.
+        </p>
+
+        <div class="banner-caas">
+          <div class="banner-caas-icon">🚀</div>
+          <div>
+            <h4>Integrated via CaaS (Chatbot-as-a-Service)</h4>
+            <p>
+              Notice how this website is an independent third-party LMS. The AI assistant in the bottom right was embedded with <strong>1 single script tag</strong> without creating student accounts in the chatbot database. As you click different lectures in the playlist, the assistant automatically switches context!
+            </p>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-header">
+            ⚡ How Apex Academy Embedded the Chatbot (1-Line Script Tag)
+          </div>
+          <pre><code>&lt;!-- Drop this into any LMS or WordPress page before &lt;/body&gt; --&gt;
+&lt;script 
+  src="http://127.0.0.1:5173/embed/widget.js" 
+  data-api-base="http://127.0.0.1:8000"
+  data-tenant="test_org_alpha"
+  data-course="genai bootcamp 2026"
+  data-video="yt rag course 101"
+  data-title="Building a YouTube RAG Chatbot with FastAPI"
+  defer&gt;
+&lt;/script&gt;</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Course Playlist -->
+    <aside class="sidebar">
+      <div class="sidebar-title">📑 Course Syllabus</div>
+
+      <div class="playlist-item active" onclick="switchLesson('yt rag course 101', 'genai bootcamp 2026', 'Building a YouTube RAG Chatbot with FastAPI', this)">
+        <h5>1. RAG Architecture with FastAPI</h5>
+        <span>yt rag course 101 • 14 mins</span>
+      </div>
+
+      <div class="playlist-item" onclick="switchLesson('py_002', 'python_course', 'Asyncio Event Loops & Tasks in Python', this)">
+        <h5>2. Asyncio Event Loops & Tasks</h5>
+        <span>py_002 • 18 mins</span>
+      </div>
+
+      <div class="playlist-item" onclick="switchLesson('alpha_cs50_01', 'test_org_alpha', 'Binary Representation & Algorithms', this)">
+        <h5>3. Binary Representation & Algorithms</h5>
+        <span>alpha_cs50_01 • 22 mins</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 1-Line Drop-in CaaS Assistant Script -->
+  <script 
+    src="/embed/widget.js"
+    data-api-base="http://127.0.0.1:8000"
+    data-tenant="default"
+    data-course="genai bootcamp 2026"
+    data-video="yt rag course 101"
+    data-title="Building a YouTube RAG Chatbot with FastAPI"
+    defer>
+  </script>
+
+  <script>
+    function switchLesson(videoId, courseId, title, el) {
+      document.querySelectorAll('.playlist-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+
+      document.getElementById('current-title').textContent = title;
+      document.getElementById('current-course').textContent = courseId;
+      document.getElementById('current-id').textContent = videoId;
+
+      // Broadcast context switch directly to the CaaS widget!
+      if (window.CaasChatbot && window.CaasChatbot.setLesson) {
+        window.CaasChatbot.setLesson({
+          video_id: videoId,
+          course_id: courseId,
+          video_title: title
+        });
+      }
+    }
+  </script>
+</body>
+</html>

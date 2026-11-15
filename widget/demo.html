@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting to EduPlatform Portal...</title>
+  <script>
+    // Check if an existing session is present, and route accordingly
+    const token = localStorage.getItem("course_assistant_token");
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("course_assistant_user") || "null");
+    } catch {}
+
+    if (token && user) {
+      const role = (user.role || "").toLowerCase();
+      if (role === "admin") {
+        window.location.replace("./admin.html");
+      } else if (role === "instructor") {
+        window.location.replace("./instructor.html");
+      } else {
+        window.location.replace("./courses.html");
+      }
+    } else {
+      window.location.replace("./login.html");
+    }
+  </script>
+</head>
+<body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #f8fafc; color: #64748b;">
+  <p>Redirecting to EduPlatform Portal... <a href="./login.html" style="color: #2563eb;">Click here if not redirected.</a></p>
+</body>
+</html>
