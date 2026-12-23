@@ -288,6 +288,12 @@ class ChatRenderer {
               ul.appendChild(li);
             });
             container.appendChild(ul);
+          } else if (/^#{1,4}\s+/.test(trimmed)) {
+            const h = document.createElement("h4");
+            h.className = "message-heading";
+            const headingText = trimmed.replace(/^#{1,4}\s+/, "");
+            this.renderInlineFormatting(h, headingText);
+            container.appendChild(h);
           } else {
             const p = document.createElement("p");
             this.renderInlineFormatting(p, trimmed);
@@ -299,15 +305,22 @@ class ChatRenderer {
   }
 
   renderInlineFormatting(paragraphElement, text) {
-    const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+    if (!text) return;
+
+    // Convert LaTeX math delimiters $$...$$ and $...$ into inline code tokens `...`
+    const cleanedText = text
+      .replace(/\$\$([^$]+)\$\$/g, '`$1`')
+      .replace(/\$([^$\n]+)\$/g, '`$1`');
+
+    const tokens = cleanedText.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
 
     tokens.forEach((piece) => {
       if (!piece) return;
-      if (piece.startsWith("`") && piece.endsWith("`") && piece.length > 2) {
+      if (piece.startsWith("`") && piece.endsWith("`") && piece.length >= 2) {
         const code = document.createElement("code");
         code.textContent = piece.slice(1, -1);
         paragraphElement.appendChild(code);
-      } else if (piece.startsWith("**") && piece.endsWith("**") && piece.length > 4) {
+      } else if (piece.startsWith("**") && piece.endsWith("**") && piece.length >= 4) {
         const strong = document.createElement("strong");
         strong.textContent = piece.slice(2, -2);
         paragraphElement.appendChild(strong);

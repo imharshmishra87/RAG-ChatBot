@@ -6,21 +6,40 @@
   <title>Admin Governance Console - EduPlatform</title>
   <style>
     :root {
-      --lms-bg: #f8fafc;
-      --lms-surface: #ffffff;
-      --lms-text: #0f172a;
-      --lms-muted: #64748b;
-      --lms-border: #e2e8f0;
-      --lms-primary: #2563eb;
-      --lms-purple: #7c3aed;
-      --lms-danger: #dc2626;
+      /* Colour palette (design.md §2) */
+      --lms-bg: #F9FAFB;
+      --lms-surface: #FFFFFF;
+      --lms-text: #111827;
+      --lms-muted: #6B7280;
+      --lms-text-muted: #9CA3AF;
+      --lms-border: #E5E7EB;
+      --lms-primary: #2563EB;
+      --lms-primary-hover: #1D4ED8;
+      --lms-primary-light: #EFF6FF;
+      --lms-danger: #DC2626;
       --lms-danger-hover: #b91c1c;
-      --lms-success: #059669;
+      --lms-success: #15803D;
+      --lms-warning: #D97706;
+
+      /* Spacing scale – 4px increments (design.md §4) */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 12px;
+      --spacing-lg: 16px;
+      --spacing-xl: 24px;
+      --spacing-2xl: 32px;
+      --spacing-3xl: 48px;
+
+      /* Border radius tokens (design.md §6) */
+      --radius-sm: 6px;   /* inputs, buttons */
+      --radius-md: 8px;   /* cards */
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ---- Reset ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--lms-bg);
       color: var(--lms-text);
       line-height: 1.5;
@@ -29,15 +48,17 @@
       flex-direction: column;
     }
 
-    /* Navbar */
+    /* ============================================================
+       NAVBAR
+       ============================================================ */
     .lms-nav {
       background-color: var(--lms-surface);
       border-bottom: 1px solid var(--lms-border);
-      padding: 12px 24px;
+      padding: var(--spacing-md) var(--spacing-xl);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: var(--spacing-lg);
       position: sticky;
       top: 0;
       z-index: 50;
@@ -46,21 +67,18 @@
     .nav-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: var(--spacing-lg);
     }
 
     .lms-brand {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--lms-danger);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--lms-text);
     }
 
     .nav-link {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--lms-primary);
       text-decoration: none;
     }
@@ -69,62 +87,124 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: var(--spacing-sm);
     }
 
     .user-badge {
       font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background-color: #fef2f2;
-      border: 1px solid #fecaca;
-      color: var(--lms-danger);
+      padding: var(--spacing-xs) 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--lms-primary-light);
+      border: 1px solid #BFDBFE;
+      color: var(--lms-primary);
       font-weight: 600;
     }
 
+    /* ---- Shared button base ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: var(--spacing-sm) var(--spacing-md);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--lms-muted);
+      border: 1px solid var(--lms-border);
+    }
+    .btn-secondary:hover {
+      background-color: var(--lms-bg);
+      color: var(--lms-text);
+    }
+
+    .btn-primary {
+      background-color: var(--lms-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--lms-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--lms-primary-hover);
+      border-color: var(--lms-primary-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--lms-danger);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px var(--spacing-lg);
+    }
+    .btn-danger:hover {
+      background-color: var(--lms-danger-hover);
+    }
+
+    .btn-audit {
+      background-color: transparent;
+      color: var(--lms-text);
+      border: 1px solid var(--lms-border);
+    }
+    .btn-audit:hover {
+      background-color: var(--lms-bg);
+      border-color: #CBD5E1;
+    }
+
+    /* Keep old class names so existing JS references don't break */
     .lms-btn-secondary {
       background-color: transparent;
       color: var(--lms-muted);
       border: 1px solid var(--lms-border);
-      border-radius: 6px;
-      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      padding: 6px var(--spacing-md);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }
-    .lms-btn-secondary:hover { background-color: #f1f5f9; color: var(--lms-text); }
+    .lms-btn-secondary:hover { background-color: var(--lms-bg); color: var(--lms-text); }
 
-    /* Container */
+    /* ============================================================
+       CONTAINER & PAGE HEADER
+       ============================================================ */
     .container {
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 24px;
+      padding: var(--spacing-xl);
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: var(--spacing-xl);
       flex: 1;
     }
 
     .page-header {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: var(--spacing-xs);
     }
 
     .page-title {
       font-size: 24px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--lms-text);
     }
 
     .page-desc {
       font-size: 14px;
       color: var(--lms-muted);
+      max-width: 720px;
     }
 
+    /* ============================================================
+       CARDS GRID
+       ============================================================ */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
@@ -134,17 +214,16 @@
     .card {
       background-color: var(--lms-surface);
       border: 1px solid var(--lms-border);
-      border-radius: 12px;
-      padding: 22px;
+      border-radius: var(--radius-md);
+      padding: var(--spacing-xl);
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      gap: var(--spacing-lg);
     }
 
     .card.danger-card {
-      border-color: #fecaca;
-      background-color: #fffaf0;
+      border-color: #FECACA;
+      background-color: #FEF2F2;
     }
 
     .card-header {
@@ -152,142 +231,288 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--lms-border);
-      padding-bottom: 12px;
+      padding-bottom: var(--spacing-md);
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 600;
     }
 
+    /* ---- HTTP & status badges ---- */
     .http-badge {
-      font-family: monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px var(--spacing-sm);
       border-radius: 4px;
+      white-space: nowrap;
     }
-    .http-badge.delete { background-color: #fee2e2; color: #991b1b; }
-    .http-badge.audit { background-color: #e0e7ff; color: #3730a3; }
+    .http-badge.delete { background-color: #FEE2E2; color: #991B1B; }
+    .http-badge.audit  { background-color: #E0E7FF; color: #3730A3; }
+    .http-badge.tenant { background-color: var(--lms-primary-light); color: var(--lms-primary); border: 1px solid #BFDBFE; }
 
+    /* ============================================================
+       FORMS
+       ============================================================ */
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--spacing-xs);
     }
 
     .form-label {
       font-size: 12px;
       font-weight: 600;
+      color: var(--lms-text);
     }
 
     .form-input {
       width: 100%;
       border: 1px solid var(--lms-border);
-      border-radius: 6px;
-      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-sm) var(--spacing-md);
       font-size: 13px;
       font-family: inherit;
       outline: none;
-      background-color: white;
-      transition: border 0.15s ease;
+      background-color: #FFFFFF;
+      color: var(--lms-text);
+      transition: border-color 0.15s ease;
     }
     .form-input:focus {
-      border-color: var(--lms-danger);
+      border-color: var(--lms-primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
     }
 
     .preset-btn {
       font-size: 11px;
-      background-color: #f1f5f9;
+      background-color: var(--lms-bg);
       border: 1px solid var(--lms-border);
       border-radius: 4px;
-      padding: 4px 8px;
+      padding: var(--spacing-xs) var(--spacing-sm);
       cursor: pointer;
       color: var(--lms-muted);
+      font-family: inherit;
     }
-    .preset-btn:hover { background-color: #e2e8f0; color: var(--lms-text); }
+    .preset-btn:hover { background-color: #E5E7EB; color: var(--lms-text); }
 
-    .btn-danger {
-      background-color: var(--lms-danger);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 9px 16px;
+    /* ---- Danger warning text ---- */
+    .danger-warning {
       font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
+      color: var(--lms-danger);
+      font-weight: 500;
+      line-height: 1.5;
     }
-    .btn-danger:hover { background-color: var(--lms-danger-hover); }
 
-    .btn-audit {
-      background-color: transparent;
-      color: var(--lms-text);
-      border: 1px solid var(--lms-border);
-      border-radius: 6px;
-      padding: 8px 12px;
+    /* ---- RBAC test section ---- */
+    .rbac-tests {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+
+    .rbac-desc {
+      font-size: 13px;
+      color: var(--lms-muted);
+    }
+
+    .expected-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: #FEE2E2;
+      color: #991B1B;
+    }
+
+    /* ---- Tenant form row ---- */
+    .tenant-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: var(--spacing-md);
+      align-items: flex-end;
+    }
+
+    @media (max-width: 768px) {
+      .tenant-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---- Tenant key display ---- */
+    .tenant-key-banner {
+      display: none;
+      margin-top: var(--spacing-md);
+      background-color: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-radius: var(--radius-md);
+    }
+
+    .tenant-key-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--lms-success);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .tenant-key-row {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .tenant-key-input {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid #86EFAC;
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #14532D;
+    }
+
+    .btn-copy {
+      background-color: var(--lms-success);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 6px var(--spacing-md);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
     }
-    .btn-audit:hover {
-      background-color: #f1f5f9;
-      border-color: #cbd5e1;
+    .btn-copy:hover { background-color: #166534; }
+
+    /* ---- Tenants list ---- */
+    .tenants-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-sm);
     }
 
-    /* Console */
+    .tenants-section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--lms-muted);
+      letter-spacing: 0.025em;
+    }
+
+    .tenants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--spacing-sm);
+    }
+
+    .tenant-card {
+      background: var(--lms-bg);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-sm);
+      padding: 10px var(--spacing-md);
+    }
+    .tenant-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lms-text);
+    }
+    .tenant-card-ns {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--lms-primary);
+    }
+    .tenant-card-domains {
+      font-size: 11px;
+      color: var(--lms-muted);
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       AUDIT LOG (light theme – replaces dark console)
+       ============================================================ */
     .console-section {
-      background-color: #0f172a;
-      border-radius: 12px;
-      padding: 16px 20px;
-      color: #f8fafc;
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-lg) 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      gap: var(--spacing-sm);
     }
 
     .console-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 8px;
+      border-bottom: 1px solid var(--lms-border);
+      padding-bottom: var(--spacing-sm);
     }
 
     .console-title {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: #94a3b8;
+      color: var(--lms-text);
     }
 
     .console-output {
-      background-color: #1e293b;
-      border-radius: 6px;
-      padding: 12px;
+      background-color: var(--lms-bg);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-md);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-all;
-      color: #f43f5e;
+      color: var(--lms-text);
+      line-height: 1.6;
     }
 
+    /* Status-specific log colours (applied by JS) */
+    .log-success { color: var(--lms-success); }
+    .log-error   { color: var(--lms-danger); }
+
     .hidden { display: none !important; }
+
+    /* ---- Inline code styling ---- */
+    code {
+      background: var(--lms-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 480px) {
+      .lms-nav {
+        padding: var(--spacing-sm) var(--spacing-md);
+        flex-wrap: wrap;
+      }
+      .nav-left { gap: var(--spacing-sm); }
+      .lms-brand { font-size: 14px; }
+      .container { padding: var(--spacing-lg); }
+      .cards-grid { grid-template-columns: 1fr; }
+      .card-header { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
 
   <!-- Top Navbar -->
-  <nav class="lms-nav">
+  <nav class="lms-nav" role="navigation" aria-label="Admin navigation">
     <div class="nav-left">
-      <div class="lms-brand">🛡️ EduPlatform Admin Console</div>
-      <a href="./courses.html" class="nav-link">← Student LMS</a>
-      <a href="./instructor.html" class="nav-link" style="color: var(--lms-purple);">👨‍🏫 Instructor Studio</a>
+      <div class="lms-brand">EduPlatform Admin</div>
+      <a href="./courses.html" class="nav-link">Student LMS</a>
+      <a href="./instructor.html" class="nav-link">Instructor Studio</a>
     </div>
 
     <div class="nav-right">
@@ -305,31 +530,32 @@
     </div>
 
     <div class="cards-grid">
+
       <!-- 1. Purge Course Catalog -->
       <div class="card danger-card">
         <div class="card-header">
-          <span class="card-title" style="color: var(--lms-danger);">Purge Entire Course Catalog</span>
+          <h2 class="card-title" style="color: var(--lms-danger);">Purge Entire Course Catalog</h2>
           <span class="http-badge delete">DELETE /admin/course/{c}</span>
         </div>
 
         <form id="form-admin-purge">
-          <p style="font-size: 13px; color: var(--lms-danger); font-weight: 500;">
-            ⚠️ High-Risk Action: Purging a course permanently deletes all vectorized embeddings across all video lectures in that course from the Pinecone vector index.
+          <p class="danger-warning">
+            High-Risk Action — Purging a course permanently deletes all vectorized embeddings across all video lectures in that course from the Pinecone vector index.
           </p>
 
-          <div class="form-group" style="margin-top: 10px;">
+          <div class="form-group" style="margin-top: var(--spacing-md);">
             <label class="form-label" for="admin-course-id">Target Course ID to Purge</label>
             <input type="text" id="admin-course-id" class="form-input" value="test_course" required>
           </div>
 
-          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+          <div style="display: flex; gap: var(--spacing-sm); flex-wrap: wrap; margin-top: var(--spacing-xs);">
             <button type="button" class="preset-btn" onclick="document.getElementById('admin-course-id').value='test_course'">test_course</button>
             <button type="button" class="preset-btn" onclick="document.getElementById('admin-course-id').value='temporary_workshop'">temporary_workshop</button>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; margin-top: 14px;">
-            <button type="submit" class="btn-danger">
-              ⚠️ Purge Course from Pinecone
+          <div style="display: flex; justify-content: flex-end; margin-top: var(--spacing-lg);">
+            <button type="submit" class="btn btn-danger">
+              Purge Course from Pinecone
             </button>
           </div>
         </form>
@@ -338,20 +564,20 @@
       <!-- 2. Security RBAC Verification -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Security & Role Enforcement (RBAC)</span>
+          <h2 class="card-title">Security & Role Enforcement (RBAC)</h2>
           <span class="http-badge audit">RBAC AUDIT</span>
         </div>
 
-        <p style="font-size: 13px; color: var(--lms-muted);">
-          Validate that non-admin accounts calling this route receive an immediate <strong>403 Forbidden</strong> response from FastAPI.
+        <p class="rbac-desc">
+          Validate that non-admin accounts calling this route receive an immediate <span class="expected-badge">403 Forbidden</span> response from FastAPI.
         </p>
 
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
-          <button type="button" class="btn-audit" id="btn-test-student">
-            🛡️ Test Forbidden Access as Student (Expect 403)
+        <div class="rbac-tests">
+          <button type="button" class="btn btn-audit" id="btn-test-student">
+            Test Forbidden Access as Student (Expect 403)
           </button>
-          <button type="button" class="btn-audit" id="btn-test-instructor">
-            🛡️ Test Forbidden Access as Instructor (Expect 403)
+          <button type="button" class="btn btn-audit" id="btn-test-instructor">
+            Test Forbidden Access as Instructor (Expect 403)
           </button>
         </div>
       </div>
@@ -359,15 +585,15 @@
       <!-- 3. CaaS Multi-Tenant & API Key Manager -->
       <div class="card" style="grid-column: 1 / -1;">
         <div class="card-header">
-          <span class="card-title">🔑 CaaS Multi-Tenant Organizations & API Keys</span>
-          <span class="http-badge" style="background:#f3e8ff;color:#7c3aed;border:1px solid #d8b4fe;">MULTI-TENANT CAAS</span>
+          <h2 class="card-title">CaaS Multi-Tenant Organizations & API Keys</h2>
+          <span class="http-badge tenant">MULTI-TENANT CAAS</span>
         </div>
 
-        <p style="font-size: 13px; color: var(--lms-muted);">
-          Create independent tenant namespaces for 3rd-party LMS platforms (Canvas, Teachable, WordPress) and mint programmatic ingestion API keys (<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">caas_live_...</code>).
+        <p class="rbac-desc">
+          Create independent tenant namespaces for 3rd-party LMS platforms (Canvas, Teachable, WordPress) and mint programmatic ingestion API keys (<code>caas_live_...</code>).
         </p>
 
-        <form id="form-create-tenant" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; margin-top: 14px; align-items: flex-end;">
+        <form id="form-create-tenant" class="tenant-form">
           <div class="form-group">
             <label class="form-label" for="tenant-slug">Tenant Slug (ID)</label>
             <input type="text" id="tenant-slug" class="form-input" placeholder="e.g. acme_academy" required>
@@ -380,38 +606,38 @@
             <label class="form-label" for="tenant-domains">Allowed Domains (CORS)</label>
             <input type="text" id="tenant-domains" class="form-input" value="*" required>
           </div>
-          <button type="submit" class="lms-btn-secondary" style="background:var(--lms-purple);color:white;border:none;padding:10px 16px;height:40px;border-radius:8px;cursor:pointer;">
+          <button type="submit" class="btn btn-primary" style="height: 38px; white-space: nowrap;">
             + Mint API Key
           </button>
         </form>
 
-        <div id="tenant-key-display" style="display:none; margin-top:14px; background:#f0fdf4; border:1px solid #bbf7d0; padding:12px 16px; border-radius:8px;">
-          <div style="font-size:12px; font-weight:600; color:#166534; margin-bottom:4px;">
-            🎉 Tenant Created! Hand this secret API Key to the client organization:
+        <div id="tenant-key-display" class="tenant-key-banner">
+          <div class="tenant-key-label">
+            Tenant Created — Hand this secret API Key to the client organization:
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="text" id="minted-api-key" readonly style="flex:1; background:#fff; border:1px solid #86efac; border-radius:6px; padding:6px 10px; font-family:monospace; font-size:13px; color:#14532d;">
-            <button type="button" id="btn-copy-key" class="preset-btn" style="background:#15803d;color:#fff;border:none;">Copy Key</button>
+          <div class="tenant-key-row">
+            <input type="text" id="minted-api-key" readonly class="tenant-key-input">
+            <button type="button" id="btn-copy-key" class="btn-copy">Copy Key</button>
           </div>
         </div>
 
-        <div style="margin-top: 16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:12px; font-weight:600; text-transform:uppercase; color:var(--lms-muted);">Registered Tenants</span>
-            <button type="button" id="btn-refresh-tenants" class="preset-btn">↻ Refresh List</button>
+        <div style="margin-top: var(--spacing-lg);">
+          <div class="tenants-section-header">
+            <span class="tenants-section-label">Registered Tenants</span>
+            <button type="button" id="btn-refresh-tenants" class="preset-btn">Refresh List</button>
           </div>
-          <div id="tenants-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px;">
+          <div id="tenants-list" class="tenants-grid">
             <div style="font-size:13px; color:var(--lms-muted);">Loading active tenants...</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Live Audit Console -->
+    <!-- Audit Log -->
     <div class="console-section">
       <div class="console-header">
-        <span class="console-title">🖥️ Administrator API Audit Log</span>
-        <button type="button" class="preset-btn" id="btn-clear-log" style="background:#334155;color:#e2e8f0;">Clear Log</button>
+        <span class="console-title">Administrator API Audit Log</span>
+        <button type="button" class="preset-btn" id="btn-clear-log">Clear Log</button>
       </div>
       <pre class="console-output" id="console-output">Ready. Perform an administrative operation to inspect audit logs.</pre>
     </div>
@@ -420,7 +646,12 @@
   <script type="module">
     import { removeCourseFromCatalog, getCourseCatalog } from "./js/catalog.js";
 
-    const API_BASE = "http://127.0.0.1:8000";
+    const API_BASE =
+      window.location.origin &&
+      window.location.origin !== "null" &&
+      !["5173", "3000"].includes(window.location.port)
+        ? window.location.origin
+        : "http://127.0.0.1:8000";
 
     // 1. ROUTE GUARD: Check Authentication & Admin Role
     const token = localStorage.getItem("course_assistant_token");
@@ -448,11 +679,12 @@
       window.location.href = "./login.html";
     });
 
-    // 2. CONSOLE LOGGER
+    // 2. CONSOLE LOGGER (semantic colours for status)
     const consoleOutput = document.getElementById("console-output");
     function logResponse(method, path, status, data, durationMs) {
       const time = new Date().toLocaleTimeString();
-      const statusText = status >= 200 && status < 300 ? `✅ ${status} OK` : `❌ ${status} BLOCKED/ERROR`;
+      const isOk = status >= 200 && status < 300;
+      const statusText = isOk ? `✓ ${status} OK` : `✗ ${status} BLOCKED/ERROR`;
       const entry = `[${time}] ${method} ${path} -> ${statusText} (${durationMs}ms)\n${JSON.stringify(data, null, 2)}\n\n`;
       consoleOutput.textContent = entry + consoleOutput.textContent;
     }
@@ -482,7 +714,7 @@
 
         if (res.ok) {
           removeCourseFromCatalog(courseId);
-          alert(`🗑️ Course "${courseId}" purged from Pinecone and removed from the active catalog.`);
+          alert(`Course "${courseId}" purged from Pinecone and removed from the active catalog.`);
         }
       } catch (err) {
         logResponse("DELETE", `/admin/course/${courseId}`, 0, { error: err.message }, Date.now() - start);
@@ -551,14 +783,14 @@
           return;
         }
         tenantsListEl.innerHTML = list.map(t => `
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
-            <div style="font-size:13px; font-weight:600; color:#0f172a;">${escapeHtml(t.name)}</div>
-            <div style="font-size:11px; font-family:monospace; color:#6366f1;">namespace: ${escapeHtml(t.tenant_id)}</div>
-            <div style="font-size:11px; color:#64748b; margin-top:2px;">Domains: ${escapeHtml(t.allowed_domains)}</div>
+          <div class="tenant-card">
+            <div class="tenant-card-name">${escapeHtml(t.name)}</div>
+            <div class="tenant-card-ns">namespace: ${escapeHtml(t.tenant_id)}</div>
+            <div class="tenant-card-domains">Domains: ${escapeHtml(t.allowed_domains)}</div>
           </div>
         `).join("");
       } catch (err) {
-        tenantsListEl.innerHTML = `<div style="font-size:12px; color:#ef4444;">${err.message}</div>`;
+        tenantsListEl.innerHTML = `<div style="font-size:12px; color:var(--lms-danger);">${err.message}</div>`;
       }
     }
 

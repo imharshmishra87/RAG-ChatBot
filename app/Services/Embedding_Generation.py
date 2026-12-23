@@ -1,4 +1,4 @@
-from Vectordb.pinecone_config import pineconevectorstore
+from app.Vectordb.pinecone_config import pineconevectorstore
 
 vectorstore = pineconevectorstore()
 
@@ -13,7 +13,9 @@ class BaseVectorstore:
     def adddocuments(self, documents, tenant_id: str = "default"):
         pass
 
-    def similarity_search(self, query: str, course_id: str, video_id: str, tenant_id: str = "default"):
+    def similarity_search(
+        self, query: str, course_id: str, video_id: str, tenant_id: str = "default"
+    ):
         pass
 
     def deletecourse(self, course_id: str, tenant_id: str = "default"):
@@ -22,7 +24,9 @@ class BaseVectorstore:
     def updatecourse(self, documents, tenant_id: str = "default"):
         pass
 
-    def deletevideocourse(self, course_id: str, video_id: str, tenant_id: str = "default"):
+    def deletevideocourse(
+        self, course_id: str, video_id: str, tenant_id: str = "default"
+    ):
         pass
 
 

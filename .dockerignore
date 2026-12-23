@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+myvenv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+tests/
+design.md
+trial.py
+Data.txt
+MyDB/

@@ -16,25 +16,30 @@ except Exception as e:
     raise RuntimeError(f"Failed to initialize local model weights: {e}")
     
 
-def pineconevectorstore():
-    pc= Pinecone(os.getenv("PINECONE_API_KEY"))
+_vectorstore = None
 
-    index_name="course-chat-bot"
+
+def pineconevectorstore():
+    global _vectorstore
+    if _vectorstore is not None:
+        return _vectorstore
+
+    api_key = os.getenv("PINECONE_API_KEY")
+    if not api_key:
+        raise RuntimeError("PINECONE_API_KEY environment variable is not set")
+
+    pc = Pinecone(api_key)
+
+    index_name = "course-chat-bot"
 
     if index_name not in pc.list_indexes().names():
         pc.create_index(
             name=index_name,
             dimension=384,
             metric="cosine",
-            spec=ServerlessSpec(
-                cloud="aws",
-                region="us-east-1"
-            )
+            spec=ServerlessSpec(cloud="aws", region="us-east-1"),
         )
-    index=pc.Index(index_name)
-    vectorstore=PineconeVectorStore(
-        index=index,
-        embedding=model
-    )
-    return vectorstore
+    index = pc.Index(index_name)
+    _vectorstore = PineconeVectorStore(index=index, embedding=model)
+    return _vectorstore
     

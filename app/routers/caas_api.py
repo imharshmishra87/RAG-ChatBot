@@ -12,18 +12,18 @@ from langchain_core.documents import Document
 from pinecone.exceptions import PineconeException
 from sqlalchemy.orm import Session
 
-from Core.database import get_db
-from Core.tenant_security import (
+from app.Core.database import get_db
+from app.Core.tenant_security import (
     get_api_key_or_instructor,
     get_chat_principal,
     TenantContext,
     ChatPrincipal,
 )
-from Model.model import add_data, get_history, Tenant
-from Services.ChatGeneration import Basechat
-from Services.Embedding_Generation import Repository
-from Services.Text_Splitter import Textsplit
-from Validation.DataValidation import (
+from app.Model.model import add_data, get_history, Tenant
+from app.Services.ChatGeneration import Basechat
+from app.Services.Embedding_Generation import Repository
+from app.Services.Text_Splitter import Textsplit
+from app.Validation.DataValidation import (
     validate,
     Updatedata,
     Chat,
@@ -41,6 +41,7 @@ model = Basechat()
 # 1. Transcript & Course Ingestion (API Key)
 # ==========================================
 
+
 @router.post("/transcripts/upload")
 def upload_transcript(
     file: validate,
@@ -50,7 +51,9 @@ def upload_transcript(
     Programmatic lecture ingestion endpoint.
     Requires header: X-API-Key: caas_live_...
     """
-    effective_tenant = auth.tenant_id if auth.tenant_id != "default" else (file.tenant_id or "default")
+    effective_tenant = (
+        auth.tenant_id if auth.tenant_id != "default" else (file.tenant_id or "default")
+    )
 
     document = Document(
         page_content=file.transcript,
@@ -75,9 +78,7 @@ def upload_transcript(
     except torch.OutOfMemoryError as oom:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-        raise HTTPException(
-            detail=f"GPU memory exhausted: {str(oom)}", status_code=503
-        )
+        raise HTTPException(detail=f"GPU memory exhausted: {str(oom)}", status_code=503)
     except Exception as e:
         raise HTTPException(
             detail=f"Ingestion error: {str(e)}",
@@ -103,13 +104,18 @@ def update_transcript(
     data: Updatedata,
     auth: TenantContext = Depends(get_api_key_or_instructor),
 ):
-    effective_tenant = auth.tenant_id if auth.tenant_id != "default" else (data.tenant_id or "default")
+    effective_tenant = (
+        auth.tenant_id if auth.tenant_id != "default" else (data.tenant_id or "default")
+    )
     data.course_id = course_id
     data.video_id = video_id
 
     try:
         match = repobj.similarity_search(
-            query=".", course_id=course_id, video_id=video_id, tenant_id=effective_tenant
+            query=".",
+            course_id=course_id,
+            video_id=video_id,
+            tenant_id=effective_tenant,
         )
     except ValueError as v:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(v))
@@ -152,13 +158,17 @@ def update_transcript(
 def delete_transcript(
     course_id: str,
     video_id: str,
+    tenant_id: str = Query("default"),
     auth: TenantContext = Depends(get_api_key_or_instructor),
 ):
-    effective_tenant = auth.tenant_id
+    effective_tenant = auth.tenant_id if auth.tenant_id != "default" else tenant_id
 
     try:
         repobj.similarity_search(
-            query=".", course_id=course_id, video_id=video_id, tenant_id=effective_tenant
+            query=".",
+            course_id=course_id,
+            video_id=video_id,
+            tenant_id=effective_tenant,
         )
     except ValueError as v:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(v))
@@ -182,9 +192,10 @@ def delete_transcript(
 @router.delete("/courses/{course_id}")
 def purge_course(
     course_id: str,
+    tenant_id: str = Query("default"),
     auth: TenantContext = Depends(get_api_key_or_instructor),
 ):
-    effective_tenant = auth.tenant_id
+    effective_tenant = auth.tenant_id if auth.tenant_id != "default" else tenant_id
 
     try:
         repobj.deletecourse(course_id, tenant_id=effective_tenant)
@@ -208,13 +219,16 @@ def purge_course(
 # 2. Decoupled Chat Streaming & History
 # ==========================================
 
+
 @router.post("/chat/stream")
 def caas_chat_stream(
     input: Chat,
     principal: ChatPrincipal = Depends(get_chat_principal),
     db: Session = Depends(get_db),
 ):
-    effective_tenant = principal.tenant_id if principal.is_external else (input.tenant_id or "default")
+    effective_tenant = (
+        principal.tenant_id if principal.is_external else (input.tenant_id or "default")
+    )
     effective_user_id = principal.user_id
     effective_external_user_id = input.external_user_id or principal.external_user_id
 

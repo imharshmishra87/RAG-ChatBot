@@ -405,6 +405,19 @@ html, body {
 }
 
 /* Message Content Formatting */
+.message-content h4,
+.message-content .message-heading {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  margin: 10px 0 4px 0;
+  color: var(--color-slate-900);
+}
+
+.message-row.user .message-content h4,
+.message-row.user .message-content .message-heading {
+  color: #ffffff;
+}
+
 .message-content p {
   margin-bottom: 8px;
 }

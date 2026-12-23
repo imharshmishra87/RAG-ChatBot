@@ -9,20 +9,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090d16;
-      --card-bg: #111827;
-      --border: #1f2937;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --green: #10b981;
+      /* Colour palette (design.md §2) */
+      --lms-bg: #F9FAFB;
+      --lms-surface: #FFFFFF;
+      --lms-text: #111827;
+      --lms-muted: #6B7280;
+      --lms-text-muted: #9CA3AF;
+      --lms-border: #E5E7EB;
+      --lms-primary: #2563EB;
+      --lms-primary-hover: #1D4ED8;
+      --lms-primary-light: #EFF6FF;
+      --lms-success: #15803D;
+      --lms-warning: #D97706;
+
+      /* Spacing scale – 4px increments (design.md §4) */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 12px;
+      --spacing-lg: 16px;
+      --spacing-xl: 24px;
+      --spacing-2xl: 32px;
+      --spacing-3xl: 48px;
+
+      /* Border radius tokens (design.md §6) */
+      --radius-sm: 6px;
+      --radius-md: 8px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Inter', -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--lms-bg);
+      color: var(--lms-text);
       line-height: 1.5;
       min-height: 100vh;
       display: flex;
@@ -31,193 +50,257 @@
 
     /* Host LMS Header */
     .lms-navbar {
-      height: 64px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(17, 24, 39, 0.85);
-      backdrop-filter: blur(12px);
+      height: 60px;
+      border-bottom: 1px solid var(--lms-border);
+      background-color: var(--lms-surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 32px;
+      padding: 0 var(--spacing-xl);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 50;
     }
+
     .lms-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      color: #fff;
+      gap: var(--spacing-sm);
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--lms-text);
     }
-    .lms-brand span {
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+
+    .lms-brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      background-color: var(--lms-primary-light);
+      border: 1px solid #BFDBFE;
+      color: var(--lms-primary);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
     }
+
     .lms-user-tag {
-      font-size: 13px;
-      color: var(--text-muted);
-      background: #1f2937;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid #374151;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--lms-muted);
+      background-color: var(--lms-bg);
+      padding: var(--spacing-xs) var(--spacing-md);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--lms-border);
     }
 
     /* Main LMS Layout */
     .lms-main {
       flex: 1;
-      max-width: 1440px;
+      max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 24px 32px;
+      padding: var(--spacing-xl);
       display: grid;
       grid-template-columns: 1fr 340px;
-      gap: 28px;
+      gap: var(--spacing-xl);
     }
 
     .video-viewport {
-      background: #000;
-      border-radius: 16px;
+      background-color: #000000;
+      border-radius: var(--radius-md);
       overflow: hidden;
       aspect-ratio: 16/9;
       position: relative;
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--lms-border);
     }
+
     .video-viewport iframe {
       width: 100%;
       height: 100%;
       border: none;
+      display: block;
     }
 
     .lesson-info {
-      margin-top: 20px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
+      margin-top: var(--spacing-lg);
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
     }
+
     .lesson-title {
       font-size: 22px;
       font-weight: 700;
-      color: #fff;
-      margin-bottom: 8px;
+      color: var(--lms-text);
+      line-height: 1.3;
     }
+
     .lesson-meta {
       display: flex;
-      gap: 16px;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
       font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
+      color: var(--lms-muted);
     }
 
-    .banner-caas {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-top: 16px;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
+    .lesson-meta strong {
+      color: var(--lms-text);
+      font-weight: 600;
     }
-    .banner-caas-icon {
-      font-size: 24px;
+
+    .status-live {
+      color: var(--lms-success);
+      font-weight: 600;
     }
-    .banner-caas h4 {
+
+    .lesson-description {
+      color: var(--lms-muted);
       font-size: 14px;
-      color: #e0e7ff;
-      margin-bottom: 4px;
-    }
-    .banner-caas p {
-      font-size: 12.5px;
-      color: #c7d2fe;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
-    /* Playlist Sidebar */
-    .sidebar {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+    /* CaaS Callout Banner */
+    .banner-caas {
+      background-color: var(--lms-primary-light);
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius-md);
+      padding: var(--spacing-md) var(--spacing-lg);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      height: fit-content;
+      gap: var(--spacing-xs);
     }
-    .sidebar-title {
-      font-size: 15px;
+
+    .banner-caas h4 {
+      font-size: 13px;
       font-weight: 600;
-      color: #fff;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      color: var(--lms-primary);
     }
-    .playlist-item {
-      padding: 12px 14px;
-      background: #1a2234;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .playlist-item:hover {
-      border-color: #3b82f6;
-      background: #1e293b;
-    }
-    .playlist-item.active {
-      border-color: #3b82f6;
-      background: rgba(59, 130, 246, 0.15);
-    }
-    .playlist-item h5 {
-      font-size: 13.5px;
-      color: #f1f5f9;
-      margin-bottom: 4px;
-    }
-    .playlist-item span {
-      font-size: 11px;
-      color: var(--text-muted);
+
+    .banner-caas p {
+      font-size: 13px;
+      color: var(--lms-text);
+      line-height: 1.5;
     }
 
     /* Code Snippet Card */
     .code-card {
-      margin-top: 24px;
-      background: #0d1117;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
     }
+
     .code-card-header {
       font-size: 13px;
       font-weight: 600;
-      color: #93c5fd;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--lms-text);
     }
+
     pre {
-      background: #161b22;
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-family: 'Fira Code', monospace;
+      background-color: var(--lms-bg);
+      border: 1px solid var(--lms-border);
+      padding: var(--spacing-md);
+      border-radius: var(--radius-sm);
+      font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      color: #58a6ff;
+      color: var(--lms-text);
       overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    /* Playlist Sidebar */
+    .sidebar {
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+      height: fit-content;
+    }
+
+    .sidebar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--lms-text);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid var(--lms-border);
+    }
+
+    .playlist-item {
+      padding: 10px var(--spacing-md);
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .playlist-item:hover {
+      background-color: var(--lms-bg);
+      border-color: #CBD5E1;
+    }
+
+    .playlist-item.active {
+      border-color: var(--lms-primary);
+      background-color: var(--lms-primary-light);
+    }
+
+    .playlist-item h5 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lms-text);
+      margin-bottom: 2px;
+    }
+
+    .playlist-item.active h5 {
+      color: var(--lms-primary);
+    }
+
+    .playlist-item span {
+      font-size: 11px;
+      color: var(--lms-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .lms-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .lms-navbar {
+        padding: 0 var(--spacing-md);
+      }
+      .lms-brand {
+        font-size: 14px;
+      }
+      .lms-main {
+        padding: var(--spacing-md);
+      }
+      .lesson-title {
+        font-size: 18px;
+      }
     }
   </style>
 </head>
 <body>
 
   <!-- Mock Third-Party LMS Navigation -->
-  <header class="lms-navbar">
+  <header class="lms-navbar" role="banner">
     <div class="lms-brand">
-      🎓 <span>Apex Academy LMS</span> <span style="font-size: 11px; background:#1e293b; padding: 3px 8px; border-radius: 6px; color:#94a3b8;">Client Platform</span>
+      <span>Apex Academy LMS</span>
+      <span class="lms-brand-tag">Client Platform</span>
     </div>
     <div class="lms-user-tag">
-      👤 External Student (Host LMS Session)
+      External Student (Host LMS Session)
     </div>
   </header>
 
@@ -228,6 +311,7 @@
         <iframe 
           id="lms-video-frame"
           src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+          title="Video lecture player"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
           allowfullscreen>
         </iframe>
@@ -240,30 +324,26 @@
           <span>•</span>
           <span>Lesson ID: <strong id="current-id">yt rag course 101</strong></span>
           <span>•</span>
-          <span>Status: <strong style="color:var(--green)">Live Lecture</strong></span>
+          <span>Status: <strong class="status-live">Live Lecture</strong></span>
         </div>
-        <p style="color:var(--text-muted); font-size: 14px;">
+        <p class="lesson-description">
           In this module, students learn how to convert lecture transcripts into Pinecone vector embeddings and stream answers using FastAPI and LangChain Server-Sent Events.
         </p>
 
         <div class="banner-caas">
-          <div class="banner-caas-icon">🚀</div>
-          <div>
-            <h4>Integrated via CaaS (Chatbot-as-a-Service)</h4>
-            <p>
-              Notice how this website is an independent third-party LMS. The AI assistant in the bottom right was embedded with <strong>1 single script tag</strong> without creating student accounts in the chatbot database. As you click different lectures in the playlist, the assistant automatically switches context!
-            </p>
-          </div>
+          <h4>Integrated via CaaS (Chatbot-as-a-Service)</h4>
+          <p>
+            Notice how this website is an independent third-party LMS. The AI assistant in the bottom right was embedded with <strong>1 single script tag</strong> without creating student accounts in the chatbot database. As you click different lectures in the playlist, the assistant automatically switches context.
+          </p>
         </div>
 
         <div class="code-card">
           <div class="code-card-header">
-            ⚡ How Apex Academy Embedded the Chatbot (1-Line Script Tag)
+            How Apex Academy Embedded the Chatbot (1-Line Script Tag)
           </div>
-          <pre><code>&lt;!-- Drop this into any LMS or WordPress page before &lt;/body&gt; --&gt;
+          <pre><code id="embed-snippet">&lt;!-- Drop this into any LMS or WordPress page before &lt;/body&gt; --&gt;
 &lt;script 
-  src="http://127.0.0.1:5173/embed/widget.js" 
-  data-api-base="http://127.0.0.1:8000"
+  src="https://your-deployment-url/app/embed/widget.js" 
   data-tenant="test_org_alpha"
   data-course="genai bootcamp 2026"
   data-video="yt rag course 101"
@@ -275,8 +355,8 @@
     </div>
 
     <!-- Right Column: Course Playlist -->
-    <aside class="sidebar">
-      <div class="sidebar-title">📑 Course Syllabus</div>
+    <aside class="sidebar" aria-label="Course Syllabus">
+      <div class="sidebar-title">Course Syllabus</div>
 
       <div class="playlist-item active" onclick="switchLesson('yt rag course 101', 'genai bootcamp 2026', 'Building a YouTube RAG Chatbot with FastAPI', this)">
         <h5>1. RAG Architecture with FastAPI</h5>
@@ -297,8 +377,7 @@
 
   <!-- 1-Line Drop-in CaaS Assistant Script -->
   <script 
-    src="/embed/widget.js"
-    data-api-base="http://127.0.0.1:8000"
+    src="./embed/widget.js"
     data-tenant="default"
     data-course="genai bootcamp 2026"
     data-video="yt rag course 101"
@@ -307,6 +386,22 @@
   </script>
 
   <script>
+    (function () {
+      const snippet = document.getElementById('embed-snippet');
+      if (snippet && window.location.origin && window.location.origin !== 'null') {
+        snippet.textContent =
+`<!-- Drop this into any LMS or WordPress page before </body> -->
+<script
+  src="${window.location.origin}/app/embed/widget.js"
+  data-tenant="test_org_alpha"
+  data-course="genai bootcamp 2026"
+  data-video="yt rag course 101"
+  data-title="Building a YouTube RAG Chatbot with FastAPI"
+  defer>
+</` + 'script>';
+      }
+    })();
+
     function switchLesson(videoId, courseId, title, el) {
       document.querySelectorAll('.playlist-item').forEach(item => item.classList.remove('active'));
       el.classList.add('active');

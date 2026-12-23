@@ -12,9 +12,9 @@ Validates:
 import unittest
 from unittest.mock import patch, MagicMock
 from starlette.testclient import TestClient
-from app import app
-from Core.database import get_db
-from Model.model import Tenant, ChatMessages
+from app.main import app
+from app.Core.database import get_db
+from app.Model.model import Tenant, ChatMessages
 
 
 class TestCaaSIntegration(unittest.TestCase):
@@ -110,7 +110,7 @@ class TestCaaSIntegration(unittest.TestCase):
         headers = {"X-API-Key": self.alpha_api_key}
 
         # Mock Pinecone add_documents to avoid external network delays
-        with patch("Services.Embedding_Generation.vectorstore.add_documents") as mock_add:
+        with patch("app.Services.Embedding_Generation.vectorstore.add_documents") as mock_add:
             mock_add.return_value = ["doc_id_1"]
             res = self.client.post(
                 "/api/v1/transcripts/upload",
@@ -152,7 +152,7 @@ class TestCaaSIntegration(unittest.TestCase):
 
         # Mock vector search and Gemini stream
         with patch(
-            "routers.caas_api.model.chat_stream",
+            "app.routers.caas_api.model.chat_stream",
             return_value=iter(["Binary ", "is ", "base-2."]),
         ) as mock_stream:
             res = self.client.post(
@@ -200,10 +200,10 @@ class TestCaaSIntegration(unittest.TestCase):
         Verifies that similarity_search passes namespace=tenant_id
         preventing Tenant A from retrieving Tenant B's data.
         """
-        from Services.Embedding_Generation import Repository
+        from app.Services.Embedding_Generation import Repository
 
         repo = Repository()
-        with patch("Services.Embedding_Generation.vectorstore.similarity_search") as mock_search:
+        with patch("app.Services.Embedding_Generation.vectorstore.similarity_search") as mock_search:
             mock_search.return_value = [
                 MagicMock(metadata={"video_title": "Isolated Doc"})
             ]

@@ -5,7 +5,7 @@ Tests FastAPI app endpoints with TestClient.
 
 import unittest
 from starlette.testclient import TestClient
-from app import app
+from app.main import app
 
 
 class TestAuthAndChatIntegration(unittest.TestCase):

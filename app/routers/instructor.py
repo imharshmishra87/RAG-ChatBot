@@ -1,19 +1,34 @@
-from Validation.DataValidation import validate, Chat, DelVideo, Delcourse, Updatedata
+from app.Validation.DataValidation import (
+    validate,
+    Updatedata,
+)
 from pinecone.exceptions import PineconeException
-from Core.tenant_security import get_api_key_or_instructor, TenantContext
-from Services.Text_Splitter import Textsplit
-from Services.Embedding_Generation import Repository
+from app.Core.tenant_security import get_api_key_or_instructor, TenantContext
+from app.Services.Text_Splitter import Textsplit
+from app.Services.Embedding_Generation import Repository
 from fastapi import status, APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 from langchain_core.documents import Document
-from Services.ChatGeneration import Basechat
+from app.Services.ChatGeneration import Basechat
 import torch
 
 # Class initialisation
 splitter = Textsplit()
 repobj = Repository()
 model = Basechat()
+
+"""Only For Demo To The Recruiter"""
+
+
+def isexist(course_id: str | None, video_id: str | None):
+    PROTECTED_COURSE = {"CRS-ML-2026-001"}
+    PROTECTED_VIDEO = {"VID-ML-LR-001"}
+    if course_id in PROTECTED_COURSE or video_id in PROTECTED_VIDEO:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can not delete a protected course or a video",
+        )
 
 
 router = APIRouter(prefix="/Instructor", tags=["instructor"])
@@ -25,7 +40,9 @@ def uploadfile(
     auth: TenantContext = Depends(get_api_key_or_instructor),
 ):
     # This method is mainly responsible for uploading the transcripts -> Chunking it -> Further storing it as an embedding in the database.
-    effective_tenant = auth.tenant_id if auth.tenant_id != "default" else (file.tenant_id or "default")
+    effective_tenant = (
+        auth.tenant_id if auth.tenant_id != "default" else (file.tenant_id or "default")
+    )
 
     document = Document(
         page_content=file.transcript,
@@ -83,9 +100,14 @@ def deletevideo(
     # Mainly responsible for deleting the course video transcript
     effective_tenant = auth.tenant_id if auth.tenant_id != "default" else tenant_id
 
+    isexist(None, video_id)
+
     try:
         repobj.similarity_search(
-            query=".", course_id=course_id, video_id=video_id, tenant_id=effective_tenant
+            query=".",
+            course_id=course_id,
+            video_id=video_id,
+            tenant_id=effective_tenant,
         )
         # responsible for checking whether if the course or video exist in the database.
     except ValueError as v:
@@ -116,14 +138,20 @@ def update(
     auth: TenantContext = Depends(get_api_key_or_instructor),
 ):
     # Mainly responsible for updating the video transcript
-    effective_tenant = auth.tenant_id if auth.tenant_id != "default" else (data.tenant_id or "default")
+    effective_tenant = (
+        auth.tenant_id if auth.tenant_id != "default" else (data.tenant_id or "default")
+    )
 
     data.course_id = course_id
     data.video_id = video_id
+    isexist(course_id, video_id)
 
     try:
         match = repobj.similarity_search(
-            query=".", course_id=course_id, video_id=video_id, tenant_id=effective_tenant
+            query=".",
+            course_id=course_id,
+            video_id=video_id,
+            tenant_id=effective_tenant,
         )
         # responsible for checking whether if the course or video exist in the database
     except ValueError as v:
@@ -134,7 +162,9 @@ def update(
         )
 
     try:
-        repobj.deletevideocourse(data.course_id, data.video_id, tenant_id=effective_tenant)
+        repobj.deletevideocourse(
+            data.course_id, data.video_id, tenant_id=effective_tenant
+        )
     except PineconeException as pe:
         raise HTTPException(
             detail=f"Failed to delete the video: {str(pe)}",

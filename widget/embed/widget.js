@@ -26,8 +26,20 @@
     return scripts[scripts.length - 1];
   })();
 
+  const inferredApiBase = (function () {
+    try {
+      if (currentScript && currentScript.src) {
+        const parsed = new URL(currentScript.src, window.location.href);
+        if (!["5173", "3000"].includes(parsed.port)) {
+          return parsed.origin;
+        }
+      }
+    } catch (_) {}
+    return "http://127.0.0.1:8000";
+  })();
+
   const config = {
-    apiBase: (currentScript && currentScript.getAttribute("data-api-base")) || "http://127.0.0.1:8000",
+    apiBase: ((currentScript && currentScript.getAttribute("data-api-base")) || inferredApiBase).replace(/\/+$/, ""),
     tenantId: (currentScript && currentScript.getAttribute("data-tenant")) || "default",
     courseId: (currentScript && currentScript.getAttribute("data-course")) || "demo_course",
     videoId: (currentScript && currentScript.getAttribute("data-video")) || "demo_video",
@@ -454,11 +466,21 @@
   function renderMarkdown(raw) {
     if (!raw) return "";
     let safe = escapeHtml(raw);
-    // Bold **text**
+
+    // 1. Clean markdown headings: "### Title" -> styled bold header
+    safe = safe.replace(/^#{1,4}\s+(.*?)$/gm, '<strong style="display:block;margin:8px 0 3px;color:#a5b4fc;font-size:13.5px;">$1</strong>');
+
+    // 2. Convert LaTeX block $$...$$ and inline $...$ into clean code badges
+    safe = safe.replace(/\$\$([^$]+)\$\$/g, '<code>$1</code>');
+    safe = safe.replace(/\$([^$\n]+)\$/g, '<code>$1</code>');
+
+    // 3. Bold **text**
     safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-    // Inline `code`
+
+    // 4. Inline `code`
     safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
-    // Line breaks
+
+    // 5. Line breaks
     safe = safe.replace(/\n/g, "<br/>");
     return safe;
   }

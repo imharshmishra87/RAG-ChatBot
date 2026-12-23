@@ -1,14 +1,14 @@
-from Core.security import required_role
+from app.Core.security import required_role
 from pinecone.exceptions import PineconeException
-from Services.Embedding_Generation import Repository
+from app.Services.Embedding_Generation import Repository
 from fastapi import status, APIRouter, Depends, Query, Request, Header
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 from sqlalchemy.orm import Session
-from Core.database import get_db
-from Model.model import Tenant, User
-from Validation.DataValidation import TenantCreate, TenantResponse
-from Core.tenant_security import (
+from app.Core.database import get_db
+from app.Model.model import Tenant, User
+from app.Validation.DataValidation import TenantCreate, TenantResponse
+from app.Core.tenant_security import (
     generate_api_key,
     hash_api_key,
     TenantContext,
@@ -74,10 +74,19 @@ def deletecourse(
 ):
     effective_tenant = auth.tenant_id if auth.tenant_id != "default" else tenant_id
 
+    PROTECTED_COURSE = {"CRS-ML-2026-001"}
+    if course_id in PROTECTED_COURSE:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"'{course_id}' is a protected demo course and cannot be deleted. Feel free to create and delete your own custom test courses!",
+        )
+
     try:
         repobj.deletecourse(course_id, tenant_id=effective_tenant)
     except ValueError as v:
-        return JSONResponse(status_code=status.HTTP_200_OK, content="Successfully deleted")
+        return JSONResponse(
+            status_code=status.HTTP_200_OK, content="Successfully deleted"
+        )
     except PineconeException as pe:
         raise HTTPException(
             detail=f"Failed to delete the video: {str(pe)}",
@@ -85,7 +94,7 @@ def deletecourse(
         )
     except Exception as e:
         raise HTTPException(
-            detail=f"Internal Sever error occurred : {str(e)}",
+            detail=f"Internal Sever error occurred",
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
     return JSONResponse(status_code=status.HTTP_200_OK, content="Successfully deleted")

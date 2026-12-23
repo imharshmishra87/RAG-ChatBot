@@ -1,4 +1,4 @@
-from Core.database import base
+from app.Core.database import base
 from sqlalchemy import Integer, String, Column, ForeignKey, Text, DateTime
 from datetime import datetime
 from sqlalchemy.orm import Session, relationship
@@ -84,10 +84,6 @@ def get_history(
         if external_user_id is not None:
             query = query.filter(ChatMessages.external_user_id == external_user_id)
 
-    history = (
-        query.order_by(ChatMessages.id.desc())
-        .limit(20)
-        .all()
-    )
+    history = query.order_by(ChatMessages.id.desc()).limit(20).all()
 
     return history

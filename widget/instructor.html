@@ -6,22 +6,40 @@
   <title>Instructor Studio - EduPlatform</title>
   <style>
     :root {
-      --lms-bg: #f8fafc;
-      --lms-surface: #ffffff;
-      --lms-text: #0f172a;
-      --lms-muted: #64748b;
-      --lms-border: #e2e8f0;
-      --lms-primary: #2563eb;
-      --lms-success: #059669;
-      --lms-purple: #7c3aed;
-      --lms-purple-hover: #6d28d9;
-      --lms-danger: #dc2626;
+      /* Colour palette (design.md §2) */
+      --lms-bg: #F9FAFB;
+      --lms-surface: #FFFFFF;
+      --lms-text: #111827;
+      --lms-muted: #6B7280;
+      --lms-text-muted: #9CA3AF;
+      --lms-border: #E5E7EB;
+      --lms-primary: #2563EB;
+      --lms-primary-hover: #1D4ED8;
+      --lms-primary-light: #EFF6FF;
+      --lms-danger: #DC2626;
       --lms-danger-hover: #b91c1c;
+      --lms-success: #15803D;
+      --lms-warning: #D97706;
+
+      /* Spacing scale – 4px increments (design.md §4) */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 12px;
+      --spacing-lg: 16px;
+      --spacing-xl: 24px;
+      --spacing-2xl: 32px;
+      --spacing-3xl: 48px;
+
+      /* Border radius tokens (design.md §6) */
+      --radius-sm: 6px;   /* inputs, buttons */
+      --radius-md: 8px;   /* cards */
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ---- Reset ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--lms-bg);
       color: var(--lms-text);
       line-height: 1.5;
@@ -30,15 +48,17 @@
       flex-direction: column;
     }
 
-    /* Navbar */
+    /* ============================================================
+       NAVBAR
+       ============================================================ */
     .lms-nav {
       background-color: var(--lms-surface);
       border-bottom: 1px solid var(--lms-border);
-      padding: 12px 24px;
+      padding: var(--spacing-md) var(--spacing-xl);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: var(--spacing-lg);
       position: sticky;
       top: 0;
       z-index: 50;
@@ -47,42 +67,36 @@
     .nav-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: var(--spacing-lg);
     }
 
     .lms-brand {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--lms-purple);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--lms-text);
     }
 
     .nav-link {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--lms-primary);
       text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 4px;
     }
     .nav-link:hover { text-decoration: underline; }
 
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: var(--spacing-sm);
     }
 
     .user-badge {
       font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background-color: #f5f3ff;
-      border: 1px solid #ddd6fe;
-      color: var(--lms-purple);
+      padding: var(--spacing-xs) 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--lms-primary-light);
+      border: 1px solid #BFDBFE;
+      color: var(--lms-primary);
       font-weight: 600;
     }
 
@@ -90,45 +104,50 @@
       background-color: transparent;
       color: var(--lms-muted);
       border: 1px solid var(--lms-border);
-      border-radius: 6px;
-      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      padding: 6px var(--spacing-md);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }
-    .lms-btn-secondary:hover { background-color: #f1f5f9; color: var(--lms-text); }
+    .lms-btn-secondary:hover { background-color: var(--lms-bg); color: var(--lms-text); }
 
-    /* Container */
+    /* ============================================================
+       CONTAINER & PAGE HEADER
+       ============================================================ */
     .container {
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 24px;
+      padding: var(--spacing-xl);
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: var(--spacing-xl);
       flex: 1;
     }
 
     .page-header {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: var(--spacing-xs);
     }
 
     .page-title {
       font-size: 24px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--lms-text);
     }
 
     .page-desc {
       font-size: 14px;
       color: var(--lms-muted);
+      max-width: 720px;
     }
 
+    /* ============================================================
+       CARDS GRID
+       ============================================================ */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
@@ -138,12 +157,11 @@
     .card {
       background-color: var(--lms-surface);
       border: 1px solid var(--lms-border);
-      border-radius: 12px;
-      padding: 22px;
+      border-radius: var(--radius-md);
+      padding: var(--spacing-xl);
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      gap: var(--spacing-lg);
     }
 
     .card-header {
@@ -151,52 +169,60 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--lms-border);
-      padding-bottom: 12px;
+      padding-bottom: var(--spacing-md);
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 600;
     }
 
+    /* ---- HTTP badges ---- */
     .http-badge {
-      font-family: monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px var(--spacing-sm);
       border-radius: 4px;
+      white-space: nowrap;
     }
+    .http-badge.post   { background-color: #DBEAFE; color: #1E40AF; }
+    .http-badge.put    { background-color: #FEF3C7; color: #92400E; }
+    .http-badge.delete { background-color: #FEE2E2; color: #991B1B; }
 
-    .http-badge.post { background-color: #dbeafe; color: #1e40af; }
-    .http-badge.put { background-color: #fef3c7; color: #92400e; }
-    .http-badge.delete { background-color: #fee2e2; color: #991b1b; }
-
+    /* ============================================================
+       FORMS
+       ============================================================ */
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--spacing-xs);
     }
 
     .form-label {
       font-size: 12px;
       font-weight: 600;
+      color: var(--lms-text);
     }
 
     .form-input, .form-textarea {
       width: 100%;
       border: 1px solid var(--lms-border);
-      border-radius: 6px;
-      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-sm) var(--spacing-md);
       font-size: 13px;
       font-family: inherit;
       outline: none;
-      background-color: #f8fafc;
-      transition: border 0.15s ease;
+      background-color: #FFFFFF;
+      color: var(--lms-text);
+      transition: border-color 0.15s ease;
     }
 
     .form-input:focus, .form-textarea:focus {
-      border-color: var(--lms-purple);
-      background-color: white;
+      border-color: var(--lms-primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
     }
 
     .form-textarea {
@@ -208,97 +234,144 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 4px;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-xs);
       flex-wrap: wrap;
     }
 
     .preset-btn {
       font-size: 11px;
-      background-color: #f1f5f9;
+      background-color: var(--lms-bg);
       border: 1px solid var(--lms-border);
       border-radius: 4px;
-      padding: 4px 8px;
+      padding: var(--spacing-xs) var(--spacing-sm);
       cursor: pointer;
       color: var(--lms-muted);
+      font-family: inherit;
     }
-    .preset-btn:hover { background-color: #e2e8f0; color: var(--lms-text); }
+    .preset-btn:hover { background-color: #E5E7EB; color: var(--lms-text); }
 
-    .btn-purple {
-      background-color: var(--lms-purple);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 12px;
+    /* ---- Shared button base ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
+      padding: var(--spacing-sm) var(--spacing-md);
+      transition: background-color 0.15s ease;
+      font-family: inherit;
+      line-height: 1.4;
+      border: none;
     }
-    .btn-purple:hover { background-color: var(--lms-purple-hover); }
+
+    .btn-primary {
+      background-color: var(--lms-primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background-color: var(--lms-primary-hover);
+    }
 
     .btn-danger {
       background-color: var(--lms-danger);
-      color: white;
+      color: #FFFFFF;
+    }
+    .btn-danger:hover {
+      background-color: var(--lms-danger-hover);
+    }
+
+    /* Keep old class names so existing markup references don't break */
+    .btn-purple {
+      background-color: var(--lms-primary);
+      color: #FFFFFF;
       border: none;
-      border-radius: 6px;
-      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-sm) 14px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background-color 0.15s ease;
+      font-family: inherit;
     }
-    .btn-danger:hover { background-color: var(--lms-danger-hover); }
+    .btn-purple:hover { background-color: var(--lms-primary-hover); }
 
-    /* Console */
+    /* ---- Delete description ---- */
+    .card-desc {
+      font-size: 13px;
+      color: var(--lms-muted);
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       AUDIT LOG (light theme)
+       ============================================================ */
     .console-section {
-      background-color: #0f172a;
-      border-radius: 12px;
-      padding: 16px 20px;
-      color: #f8fafc;
+      background-color: var(--lms-surface);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-lg) 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      gap: var(--spacing-sm);
     }
 
     .console-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 8px;
+      border-bottom: 1px solid var(--lms-border);
+      padding-bottom: var(--spacing-sm);
     }
 
     .console-title {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: #94a3b8;
+      color: var(--lms-text);
     }
 
     .console-output {
-      background-color: #1e293b;
-      border-radius: 6px;
-      padding: 12px;
+      background-color: var(--lms-bg);
+      border: 1px solid var(--lms-border);
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-md);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-all;
-      color: #38bdf8;
+      color: var(--lms-text);
+      line-height: 1.6;
     }
 
     .hidden { display: none !important; }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 480px) {
+      .lms-nav {
+        padding: var(--spacing-sm) var(--spacing-md);
+        flex-wrap: wrap;
+      }
+      .nav-left { gap: var(--spacing-sm); }
+      .lms-brand { font-size: 14px; }
+      .container { padding: var(--spacing-lg); }
+      .cards-grid { grid-template-columns: 1fr; }
+      .card-header { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
 
   <!-- Top Navbar -->
-  <nav class="lms-nav">
+  <nav class="lms-nav" role="navigation" aria-label="Instructor navigation">
     <div class="nav-left">
-      <div class="lms-brand">👨‍🏫 EduPlatform Instructor Studio</div>
-      <a href="./courses.html" class="nav-link">← View Student LMS & Courses</a>
-      <a href="./admin.html" class="nav-link hidden" id="link-admin" style="color: var(--lms-danger);">🛡️ Admin Console</a>
+      <div class="lms-brand">EduPlatform Instructor Studio</div>
+      <a href="./courses.html" class="nav-link">Student LMS</a>
+      <a href="./admin.html" class="nav-link hidden" id="link-admin">Admin Console</a>
     </div>
 
     <div class="nav-right">
@@ -316,10 +389,11 @@
     </div>
 
     <div class="cards-grid">
+
       <!-- 1. Upload Lecture Transcript -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Upload New Lecture Transcript</span>
+          <h2 class="card-title">Upload New Lecture Transcript</h2>
           <span class="http-badge post">POST /Instructor/upload</span>
         </div>
 
@@ -329,27 +403,27 @@
             <input type="text" id="upload-course-id" class="form-input" value="genai_bootcamp_2026" required>
           </div>
 
-          <div class="form-group" style="margin-top: 8px;">
+          <div class="form-group" style="margin-top: var(--spacing-sm);">
             <label class="form-label" for="upload-video-id">Video ID</label>
             <input type="text" id="upload-video-id" class="form-input" value="yt_rag_course_103" required>
           </div>
 
-          <div class="form-group" style="margin-top: 8px;">
+          <div class="form-group" style="margin-top: var(--spacing-sm);">
             <label class="form-label" for="upload-video-title">Video Title</label>
-            <input type="text" id="upload-video-title" class="form-input" value="Advanced RAG Ingestion & Chunking" required>
+            <input type="text" id="upload-video-title" class="form-input" value="Advanced RAG Ingestion &amp; Chunking" required>
           </div>
 
-          <div class="form-group" style="margin-top: 8px;">
+          <div class="form-group" style="margin-top: var(--spacing-sm);">
             <label class="form-label" for="upload-transcript">Transcript (min 100 characters)</label>
             <textarea id="upload-transcript" class="form-textarea" required placeholder="Paste full video transcript..."></textarea>
           </div>
 
           <div class="form-actions">
             <button type="button" class="preset-btn" id="btn-load-preset-upload">
-              📄 Load Sample RAG Transcript
+              Load Sample RAG Transcript
             </button>
             <button type="submit" class="btn-purple">
-              Chunk & Embed into Pinecone
+              Chunk &amp; Embed into Pinecone
             </button>
           </div>
         </form>
@@ -358,7 +432,7 @@
       <!-- 2. Update Lecture Transcript -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Update Lecture Transcript</span>
+          <h2 class="card-title">Update Lecture Transcript</h2>
           <span class="http-badge put">PUT /Instructor/course/{c}/video/{v}</span>
         </div>
 
@@ -368,19 +442,19 @@
             <input type="text" id="update-course-id" class="form-input" value="genai_bootcamp_2026" required>
           </div>
 
-          <div class="form-group" style="margin-top: 8px;">
+          <div class="form-group" style="margin-top: var(--spacing-sm);">
             <label class="form-label" for="update-video-id">Video ID</label>
             <input type="text" id="update-video-id" class="form-input" value="yt_rag_course_101" required>
           </div>
 
-          <div class="form-group" style="margin-top: 8px;">
+          <div class="form-group" style="margin-top: var(--spacing-sm);">
             <label class="form-label" for="update-transcript">Updated Transcript (min 100 characters)</label>
             <textarea id="update-transcript" class="form-textarea" required placeholder="Enter revised transcript..."></textarea>
           </div>
 
           <div class="form-actions">
             <button type="button" class="preset-btn" id="btn-load-preset-update">
-              📄 Load Revised Transcript
+              Load Revised Transcript
             </button>
             <button type="submit" class="btn-purple">
               Update Vectors
@@ -392,28 +466,28 @@
       <!-- 3. Delete Video Transcript -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Delete Lecture Video</span>
+          <h2 class="card-title">Delete Lecture Video</h2>
           <span class="http-badge delete">DELETE /Instructor/course/{c}/video/{v}</span>
         </div>
 
         <form id="form-delete">
-          <p style="font-size: 13px; color: var(--lms-muted);">
+          <p class="card-desc">
             Deletes all vector embeddings for a specific video lecture from Pinecone. Other lectures in the course remain active.
           </p>
 
-          <div class="form-group" style="margin-top: 10px;">
+          <div class="form-group" style="margin-top: var(--spacing-md);">
             <label class="form-label" for="delete-course-id">Course ID</label>
             <input type="text" id="delete-course-id" class="form-input" value="genai_bootcamp_2026" required>
           </div>
 
-          <div class="form-group" style="margin-top: 8px;">
+          <div class="form-group" style="margin-top: var(--spacing-sm);">
             <label class="form-label" for="delete-video-id">Video ID</label>
             <input type="text" id="delete-video-id" class="form-input" value="yt_rag_course_103" required>
           </div>
 
-          <div class="form-actions" style="margin-top: 16px;">
+          <div class="form-actions" style="margin-top: var(--spacing-lg);">
             <span></span>
-            <button type="submit" class="btn-danger">
+            <button type="submit" class="btn btn-danger">
               Delete Video Vectors
             </button>
           </div>
@@ -421,11 +495,11 @@
       </div>
     </div>
 
-    <!-- Live Output Terminal -->
+    <!-- Live Output Console -->
     <div class="console-section">
       <div class="console-header">
-        <span class="console-title">🖥️ Live API Output Console</span>
-        <button type="button" class="preset-btn" id="btn-clear-log" style="background:#334155;color:#e2e8f0;">Clear Log</button>
+        <span class="console-title">Live API Output Console</span>
+        <button type="button" class="preset-btn" id="btn-clear-log">Clear Log</button>
       </div>
       <pre class="console-output" id="console-output">Ready. Submit an action above to inspect live API responses.</pre>
     </div>
@@ -434,7 +508,12 @@
   <script type="module">
     import { addOrUpdateVideoInCatalog, removeVideoFromCatalog } from "./js/catalog.js";
 
-    const API_BASE = "http://127.0.0.1:8000";
+    const API_BASE =
+      window.location.origin &&
+      window.location.origin !== "null" &&
+      !["5173", "3000"].includes(window.location.port)
+        ? window.location.origin
+        : "http://127.0.0.1:8000";
 
     // 1. ROUTE GUARD: Check Authentication & Instructor/Admin Role
     const token = localStorage.getItem("course_assistant_token");
@@ -469,7 +548,8 @@
     const consoleOutput = document.getElementById("console-output");
     function logResponse(method, path, status, data, durationMs) {
       const time = new Date().toLocaleTimeString();
-      const statusText = status >= 200 && status < 300 ? `✅ ${status} OK` : `❌ ${status} ERROR`;
+      const isOk = status >= 200 && status < 300;
+      const statusText = isOk ? `✓ ${status} OK` : `✗ ${status} ERROR`;
       const entry = `[${time}] ${method} ${path} -> ${statusText} (${durationMs}ms)\n${JSON.stringify(data, null, 2)}\n\n`;
       consoleOutput.textContent = entry + consoleOutput.textContent;
     }
@@ -526,7 +606,7 @@
             videoId,
             videoTitle
           });
-          alert(`✅ Success: Video "${videoTitle}" uploaded and vectorized in Pinecone!\nIt is now live in the Student LMS course playlist.`);
+          alert(`Success: Video "${videoTitle}" uploaded and vectorized in Pinecone!\nIt is now live in the Student LMS course playlist.`);
         }
       } catch (err) {
         logResponse("POST", "/Instructor/upload", 0, { error: err.message }, Date.now() - start);
@@ -563,7 +643,7 @@
 
         if (res.ok) {
           addOrUpdateVideoInCatalog({ courseId, videoId });
-          alert(`✅ Success: Video "${videoId}" updated in Pinecone and synced to Student LMS!`);
+          alert(`Success: Video "${videoId}" updated in Pinecone and synced to Student LMS!`);
         }
       } catch (err) {
         logResponse("PUT", `/Instructor/course/${courseId}/video/${videoId}`, 0, { error: err.message }, Date.now() - start);
@@ -590,7 +670,7 @@
 
         if (res.ok) {
           removeVideoFromCatalog({ courseId, videoId });
-          alert(`🗑️ Video "${videoId}" deleted from Pinecone and removed from Student LMS.`);
+          alert(`Video "${videoId}" deleted from Pinecone and removed from Student LMS.`);
         }
       } catch (err) {
         logResponse("DELETE", `/Instructor/course/${courseId}/video/${videoId}`, 0, { error: err.message }, Date.now() - start);
