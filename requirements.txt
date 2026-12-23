@@ -2,7 +2,6 @@
 fastapi==0.136.1
 uvicorn==0.47.0
 pydantic==2.13.4
-python-multipart==0.0.29
 httptools==0.7.1
 
 # LangChain & RAG
@@ -18,14 +17,11 @@ pinecone[asyncio]>=6.0.0,<8.0.0
 sqlalchemy==2.0.28
 psycopg2-binary==2.9.9
 
-# Auth & Rate Limiting
-python-jose[cryptography]==3.3.0
-bcrypt>=4.0.1
+# Rate Limiting & Scheduler
 slowapi==0.1.10
-email-validator==2.3.0
+apscheduler
 
 # Utilities
 python-dotenv==1.2.2
 requests==2.34.2
 pydantic-settings==2.14.1
-apscheduler

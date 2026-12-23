@@ -358,27 +358,26 @@
     <aside class="sidebar" aria-label="Course Syllabus">
       <div class="sidebar-title">Course Syllabus</div>
 
-      <div class="playlist-item active" onclick="switchLesson('yt rag course 101', 'genai bootcamp 2026', 'Building a YouTube RAG Chatbot with FastAPI', this)">
+      <div class="playlist-item active" onclick="switchLesson('yt rag course 101', 'genai bootcamp 2026', 'Building a YouTube RAG Chatbot with FastAPI', this, 'dQw4w9WgXcQ')">
         <h5>1. RAG Architecture with FastAPI</h5>
         <span>yt rag course 101 • 14 mins</span>
       </div>
 
-      <div class="playlist-item" onclick="switchLesson('py_002', 'python_course', 'Asyncio Event Loops & Tasks in Python', this)">
+      <div class="playlist-item" onclick="switchLesson('py_002', 'python_course', 'Asyncio Event Loops & Tasks in Python', this, 'dQw4w9WgXcQ')">
         <h5>2. Asyncio Event Loops & Tasks</h5>
         <span>py_002 • 18 mins</span>
       </div>
 
-      <div class="playlist-item" onclick="switchLesson('alpha_cs50_01', 'test_org_alpha', 'Binary Representation & Algorithms', this)">
+      <div class="playlist-item" onclick="switchLesson('cs50_01', 'cs50_course', 'Binary Representation & Algorithms', this, 'dQw4w9WgXcQ')">
         <h5>3. Binary Representation & Algorithms</h5>
-        <span>alpha_cs50_01 • 22 mins</span>
+        <span>cs50_01 • 22 mins</span>
       </div>
     </aside>
   </main>
 
-  <!-- 1-Line Drop-in CaaS Assistant Script -->
+  <!-- 1-Line Drop-in Assistant Script -->
   <script 
     src="./embed/widget.js"
-    data-tenant="default"
     data-course="genai bootcamp 2026"
     data-video="yt rag course 101"
     data-title="Building a YouTube RAG Chatbot with FastAPI"
@@ -390,10 +389,9 @@
       const snippet = document.getElementById('embed-snippet');
       if (snippet && window.location.origin && window.location.origin !== 'null') {
         snippet.textContent =
-`<!-- Drop this into any LMS or WordPress page before </body> -->
+`<!-- Drop this into any course page before </body> -->
 <script
   src="${window.location.origin}/app/embed/widget.js"
-  data-tenant="test_org_alpha"
   data-course="genai bootcamp 2026"
   data-video="yt rag course 101"
   data-title="Building a YouTube RAG Chatbot with FastAPI"
@@ -402,7 +400,7 @@
       }
     })();
 
-    function switchLesson(videoId, courseId, title, el) {
+    function switchLesson(videoId, courseId, title, el, youtubeId) {
       document.querySelectorAll('.playlist-item').forEach(item => item.classList.remove('active'));
       el.classList.add('active');
 
@@ -410,7 +408,11 @@
       document.getElementById('current-course').textContent = courseId;
       document.getElementById('current-id').textContent = videoId;
 
-      // Broadcast context switch directly to the CaaS widget!
+      if (youtubeId) {
+        document.getElementById('lms-video-frame').src = `https://www.youtube.com/embed/${youtubeId}`;
+      }
+
+      // Broadcast context switch directly to the chatbot widget
       if (window.CaasChatbot && window.CaasChatbot.setLesson) {
         window.CaasChatbot.setLesson({
           video_id: videoId,

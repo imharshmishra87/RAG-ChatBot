@@ -382,18 +382,16 @@
     let accumulated = "";
 
     try {
-      const response = await fetch(`${config.apiBase}/api/v1/chat/stream`, {
+      const response = await fetch(`${config.apiBase}/chat/stream`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-Tenant-ID": config.tenantId,
         },
         body: JSON.stringify({
           input: text,
           course_id: config.courseId,
           video_id: config.videoId,
           session_id: sessionId,
-          tenant_id: config.tenantId,
         }),
       });
 

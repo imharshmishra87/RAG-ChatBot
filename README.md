@@ -1,117 +1,110 @@
-# YouTube RAG Chatbot — Embeddable Course Assistant (CaaS)
+# YouTube RAG Chatbot
 
-A multi-tenant Retrieval-Augmented Generation (RAG) chatbot designed to plug into **any online course platform or LMS** with a single `<script>` tag. Built with FastAPI, Pinecone, HuggingFace embeddings, Google Gemini, and PostgreSQL.
+A minimal, embeddable AI Teaching Assistant for online course videos. Drop one `<script>` tag onto any course website to let students ask questions grounded strictly in that lecture's transcript.
 
-It ships with a **built-in demo LMS (`widget/`)** so you can showcase the full Student, Instructor, Admin, and 3rd-party embed experience without needing a separate course website.
-
----
-
-## Architecture
-
-- **Backend API:** FastAPI ([app/main.py](app/main.py)), SQLAlchemy (PostgreSQL / SQLite), APScheduler (cleans up idle chat sessions every 15 minutes), `slowapi` rate limiting.
-- **Embeddings & Vector DB:** HuggingFace `sentence-transformers/all-MiniLM-L6-v2` (384-dim via **HF Inference Router API** by default — zero PyTorch overhead for lightweight cloud deploys; optional `EMBEDDING_BACKEND=local` mode) + Pinecone Serverless with **per-tenant namespaces**.
-- **LLM Generation:** Google Gemini via LangChain (`ChatGoogleGenerativeAI`), configurable via `GEMINI_MODEL`.
-- **Auth & Multi-Tenancy:**
-  - Internal RBAC (`Student`, `Instructor`, `Admin`) using bcrypt + JWT access tokens + HttpOnly refresh cookies.
-  - External LMS CaaS integration (`/api/v1/*`) using SHA-256-hashed `caas_live_*` API keys for transcript ingestion and `X-Tenant-ID` for decoupled student chat.
-- **Frontend & Embed SDK (`widget/`):** Mounted directly by FastAPI at `/app` — zero separate frontend build step required.
+- **No end-user login bloat** — the host website owns student auth.
+- **Locked-down write API** — uploading/updating/deleting transcripts requires `X-API-Key: <ADMIN_API_KEY>`.
+- **Production docs hidden** — `/docs`, `/redoc`, and `/openapi.json` are disabled unless `ENABLE_DOCS=true`.
+- **Lightweight deploy** — uses Hugging Face Inference Router for 384-dim `all-MiniLM-L6-v2` embeddings (no PyTorch in Docker), running smoothly on Render's **512 MB free tier**.
 
 ---
 
-## Live Views (Served at `/app`)
+## Project Structure
 
-Once running, open:
+```text
+app/
+├── main.py                        # FastAPI app, CORS, rate limit, ENABLE_DOCS, mounts /app
+├── scheduler.py                   # APScheduler job (cleans inactive chat sessions)
+├── Core/
+│   ├── config.py                  # Environment settings
+│   └── database.py                # SQLAlchemy engine & session
+├── Model/model.py                 # Single ChatMessages table + history helpers
+├── Validation/DataValidation.py   # Request/response Pydantic schemas
+├── Vectordb/pinecone_config.py    # HF Inference embeddings (384-dim) + Pinecone singleton
+├── Services/
+│   ├── Text_Splitter.py           # RecursiveCharacterTextSplitter (800 / 200)
+│   ├── Embedding_Generation.py    # Pinecone add / search / delete helpers
+│   ├── ChatGeneration.py          # System prompt + MMR retriever + Gemini chat/stream
+│   └── cleanup.py                 # Deletes chats idle > 15 minutes
+├── routers/
+│   ├── chat.py                    # POST /chat/, POST /chat/stream, GET /chat/history/{session_id}
+│   └── videos.py                  # Upload/update/delete transcripts (X-API-Key protected)
+└── utils/ratelimit.py             # IP rate limiting (slowapi)
 
-| View | Path | Purpose |
-|---|---|---|
-| **External LMS Demo (Embed Showcase)** | `/app/external_lms_demo.html` | Simulates a 3rd-party course site embedding the chatbot with 1 `<script>` tag |
-| **Login Gateway** | `/app/login.html` | Role-based sign-in for Student, Instructor, and Admin |
-| **Student LMS** | `/app/courses.html` | Course player with side-by-side RAG assistant |
-| **Instructor Studio** | `/app/instructor.html` | Upload, update, and delete lecture transcripts (auto-chunked & indexed in Pinecone) |
-| **Admin Console** | `/app/admin.html` | Manage tenants, generate `caas_live_*` API keys, and purge course vectors |
-| **Interactive API Docs** | `/docs` | Swagger UI for all endpoints |
-| **Health Check** | `/health` | Readiness probe for deployment platforms |
+widget/
+├── index.html                     # Redirects to external_lms_demo.html
+├── external_lms_demo.html         # Demo course page with video switcher + embedded chatbot
+└── embed/widget.js                # 1-line drop-in embeddable chatbot SDK
+```
 
 ---
 
-## Embed on Any Course Website (1-Line Integration)
+## Embed on Any Course Page
 
 ```html
 <script
   src="https://your-deployment-url/app/embed/widget.js"
-  data-tenant="default"
   data-course="genai_bootcamp_2026"
-  data-video="yt_rag_course_101"
-  data-title="Building a YouTube RAG Chatbot with FastAPI"
+  data-video="yt_rag_101"
+  data-title="Building a YouTube RAG Chatbot"
   defer>
 </script>
 ```
 
-The widget automatically infers the backend API URL from the script origin (override with `data-api-base` if hosted separately).
+---
+
+## API Overview
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/health` | None | Readiness probe |
+| `POST` | `/chat/` | None (rate-limited 20/min) | Single-turn RAG reply |
+| `POST` | `/chat/stream` | None (rate-limited 20/min) | Streaming SSE RAG reply |
+| `GET` | `/chat/history/{session_id}` | None | Fetch chat history for a session |
+| `POST` | `/videos/upload` | `X-API-Key` | Chunk, embed & store a lecture transcript |
+| `PUT` | `/videos/{course_id}/{video_id}` | `X-API-Key` | Replace a lecture transcript |
+| `DELETE` | `/videos/{course_id}/{video_id}` | `X-API-Key` | Delete one video's vectors |
+| `DELETE` | `/videos/{course_id}` | `X-API-Key` | Delete all vectors for a course |
+
+### Upload a Transcript (Example)
+
+```bash
+curl -X POST https://your-deployment-url/videos/upload \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $ADMIN_API_KEY" \
+  -d '{
+    "course_id": "genai_bootcamp_2026",
+    "video_id": "yt_rag_101",
+    "video_title": "Building a YouTube RAG Chatbot",
+    "transcript": "<paste full lecture transcript (100+ chars)>"
+  }'
+```
 
 ---
 
 ## Local Setup
 
-1. **Create / activate virtualenv and install dependencies:**
-   ```bash
-   source myvenv/bin/activate
-   pip install -r requirements.txt
-   ```
+```bash
+source myvenv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # fill in your keys
+uvicorn app.main:app --reload --port 8000
+```
 
-2. **Configure `.env`** (see [.env.example](.env.example)):
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key
-   PINECONE_API_KEY=your_pinecone_api_key
-   SECRET_KEY=your_long_random_secret
-   database_url=postgresql://username:password@localhost:5432/youtube_rag
-   ```
-
-3. **Start the server:**
-   ```bash
-   uvicorn app.main:app --reload --port 8000
-   ```
-   Open [http://localhost:8000/app/external_lms_demo.html](http://localhost:8000/app/external_lms_demo.html) or [http://localhost:8000/docs](http://localhost:8000/docs).
+Open `http://localhost:8000/` for the demo page, or `http://localhost:8000/docs` (when `ENABLE_DOCS=true`).
 
 ---
 
-## Deploy Free on Render (Docker)
-
-This repo uses the lightweight Hugging Face Inference Router for `all-MiniLM-L6-v2` embeddings (no PyTorch in the container), keeping memory usage well under Render's **512 MB free tier** limit.
-
-1. Create a free PostgreSQL database on **[Neon](https://neon.tech)** (or Supabase) and copy the connection string (`postgres://` is normalized automatically).
-2. On **[Render](https://render.com)**:
-   - Click **New → Blueprint** (select `imharshmishra87/RAG-ChatBot`, branch `frontend`) — Render reads [render.yaml](render.yaml) automatically.
-   - *(Or **New → Web Service → Docker** with Free plan and Health Check Path `/health`.)*
-3. Set these Environment Variables in Render:
-   - `GEMINI_API_KEY`
-   - `PINECONE_API_KEY`
-   - `HF_TOKEN` *(Hugging Face token with Inference Providers / Read permission)*
-   - `DATABASE_URL` *(your Neon/Supabase Postgres URL)*
-   - `SECRET_KEY` *(auto-generated by `render.yaml`)*
-4. Deploy and verify `https://<your-app>.onrender.com/health` returns `{"status": "OK", ...}`.
-5. Share `https://<your-app>.onrender.com/app/external_lms_demo.html` as your live resume demo link.
-
-> **Tip:** Render Free spins down after 15 minutes of inactivity (first request wakes it in ~50s). Add `EMBEDDING_BACKEND=local` locally if you prefer running PyTorch weights on your own machine.
-
----
-
-## Running Tests
+## Tests
 
 ```bash
-# Frontend widget & catalog logic tests (Node.js)
-node tests/test_widget_logic.mjs
-
-# Backend integration tests (requires configured DB + demo users + Pinecone)
-python3 -m unittest tests/test_auth_tokens.py tests/test_caas_integration.py
+python3 -m unittest tests/test_core.py -v
 ```
 
 ---
 
-## Showcase Tip: No Own Course Site or Videos?
+## Screenshots
 
-You don't need either to demo this professionally:
-1. Pick 2–3 **public, educational YouTube lectures** (e.g., CS50, MIT OpenCourseWare, freeCodeCamp, 3Blue1Brown).
-2. Grab their transcript text and upload them via **Instructor Studio** (`/app/instructor.html`) or `POST /api/v1/transcripts/upload`.
-3. Update the YouTube `<iframe>` URL in `widget/external_lms_demo.html` (and playlist IDs) to match those lectures.
-4. Now recruiters can watch a real public lecture right next to your live, citation-bounded AI Teaching Assistant embedded via a single `<script>` tag.
+*(Add screenshots of the Demo LMS page and previous Instructor/Admin console views here to showcase the full vision.)*
+
+> Previous full multi-tenant / RBAC version is preserved in git history at commit `b750ae3`.
