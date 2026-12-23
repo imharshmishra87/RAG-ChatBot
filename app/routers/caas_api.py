@@ -4,7 +4,6 @@ Designed for programmatic B2B integration by external LMS and course platforms.
 """
 
 import json
-import torch
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Header
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -75,10 +74,8 @@ def upload_transcript(
 
     try:
         data = repobj.adddocuments(newchunks, tenant_id=effective_tenant)
-    except torch.OutOfMemoryError as oom:
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        raise HTTPException(detail=f"GPU memory exhausted: {str(oom)}", status_code=503)
+    except MemoryError as oom:
+        raise HTTPException(detail=f"Server memory exhausted: {str(oom)}", status_code=503)
     except Exception as e:
         raise HTTPException(
             detail=f"Ingestion error: {str(e)}",

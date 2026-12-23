@@ -11,7 +11,6 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 from langchain_core.documents import Document
 from app.Services.ChatGeneration import Basechat
-import torch
 
 # Class initialisation
 splitter = Textsplit()
@@ -67,12 +66,9 @@ def uploadfile(
         data = repobj.adddocuments(newchunks, tenant_id=effective_tenant)
         # Adding those chunks into database by first converting them into embeddings
 
-    except torch.OutOfMemoryError as oom:
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-
+    except MemoryError as oom:
         raise HTTPException(
-            detail=f"Server GPU memory exhausted processing this request. Try smaller inputs.{str(oom)}",
+            detail=f"Server memory exhausted processing this request. Try smaller inputs. {str(oom)}",
             status_code=503,
         )
     except RuntimeError as r:
@@ -194,12 +190,9 @@ def update(
 
     try:
         data_res = repobj.adddocuments(newchunks, tenant_id=effective_tenant)
-    except torch.OutOfMemoryError as oom:
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-
+    except MemoryError:
         raise HTTPException(
-            detail="Server GPU memory exhausted processing this request. Try smaller inputs.",
+            detail="Server memory exhausted processing this request. Try smaller inputs.",
             status_code=503,
         )
     except RuntimeError as r:
