@@ -283,12 +283,12 @@
       <form id="login-form">
         <div class="form-group">
           <label class="form-label" for="login-email">Email Address</label>
-          <input type="email" id="login-email" class="form-input" placeholder="user@example.com" required value="student@example.com">
+          <input type="email" id="login-email" class="form-input" placeholder="user@example.com" required>
         </div>
 
         <div class="form-group" style="margin-top: 10px;">
           <label class="form-label" for="login-password">Password</label>
-          <input type="password" id="login-password" class="form-input" placeholder="••••••••" required value="Password123!">
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
         </div>
 
         <button type="submit" class="btn-submit" id="btn-submit">
@@ -297,41 +297,12 @@
       </form>
 
       <div class="divider">
-        <span>OR ONE-CLICK DEMO LOGIN</span>
+        <span>OR TRY WITHOUT SIGNING IN</span>
       </div>
 
-      <!-- Quick Persona Buttons -->
+      <!-- 3rd-Party LMS / CaaS Embed Showcase -->
       <div class="persona-section">
-        <span class="persona-title">Select Demo Account:</span>
         <div class="persona-grid">
-          <!-- Student -->
-          <button type="button" class="persona-card" id="btn-demo-student">
-            <div class="persona-info">
-              <span class="persona-name">🎓 Student Account</span>
-              <span class="persona-email">student@example.com</span>
-            </div>
-            <span class="persona-badge student">Courses & Video AI</span>
-          </button>
-
-          <!-- Instructor -->
-          <button type="button" class="persona-card" id="btn-demo-instructor">
-            <div class="persona-info">
-              <span class="persona-name">👨‍🏫 Instructor Account</span>
-              <span class="persona-email">john.doe@example.com</span>
-            </div>
-            <span class="persona-badge instructor">Transcript Studio</span>
-          </button>
-
-          <!-- Admin -->
-          <button type="button" class="persona-card" id="btn-demo-admin">
-            <div class="persona-info">
-              <span class="persona-name">🛡️ Administrator Account</span>
-              <span class="persona-email">admin@example.com</span>
-            </div>
-            <span class="persona-badge admin">Course Governance</span>
-          </button>
-
-          <!-- 3rd-Party LMS / CaaS Embed Showcase -->
           <a href="./external_lms_demo.html" class="persona-card" style="text-decoration: none; border-color: #c7d2fe; background: linear-gradient(135deg, #f5f3ff, #ede9fe);">
             <div class="persona-info">
               <span class="persona-name" style="color:#4c1d95;">🌐 3rd-Party LMS Embed Showcase</span>
@@ -429,25 +400,6 @@
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       executeLogin(emailInput.value.trim(), passwordInput.value);
-    });
-
-    // Quick Demo Buttons
-    document.getElementById("btn-demo-student").addEventListener("click", () => {
-      emailInput.value = "student@example.com";
-      passwordInput.value = "Password123!";
-      executeLogin("student@example.com", "Password123!");
-    });
-
-    document.getElementById("btn-demo-instructor").addEventListener("click", () => {
-      emailInput.value = "john.doe@example.com";
-      passwordInput.value = "Password123!";
-      executeLogin("john.doe@example.com", "Password123!");
-    });
-
-    document.getElementById("btn-demo-admin").addEventListener("click", () => {
-      emailInput.value = "admin@example.com";
-      passwordInput.value = "Password123!";
-      executeLogin("admin@example.com", "Password123!");
     });
   </script>
 </body>
