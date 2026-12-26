@@ -5,7 +5,7 @@ A minimal, embeddable AI Teaching Assistant for online course videos. Drop one `
 - **No end-user login bloat** — the host website owns student auth.
 - **Locked-down write API** — uploading/updating/deleting transcripts requires `X-API-Key: <ADMIN_API_KEY>`.
 - **Production docs hidden** — `/docs`, `/redoc`, and `/openapi.json` are disabled unless `ENABLE_DOCS=true`.
-- **Lightweight deploy** — uses Hugging Face Inference Router for 384-dim `all-MiniLM-L6-v2` embeddings (no PyTorch in Docker), running smoothly on Render's **512 MB free tier**.
+- **Lightweight deploy** — uses Google Gemini `gemini-embedding-001` (384-dim via Matryoshka truncation, no PyTorch & no extra Hugging Face token), running smoothly on Render's **512 MB free tier**.
 
 ---
 
@@ -20,7 +20,7 @@ app/
 │   └── database.py                # SQLAlchemy engine & session
 ├── Model/model.py                 # Single ChatMessages table + history helpers
 ├── Validation/DataValidation.py   # Request/response Pydantic schemas
-├── Vectordb/pinecone_config.py    # HF Inference embeddings (384-dim) + Pinecone singleton
+├── Vectordb/pinecone_config.py    # Gemini 384-dim embeddings + Pinecone singleton
 ├── Services/
 │   ├── Text_Splitter.py           # RecursiveCharacterTextSplitter (800 / 200)
 │   ├── Embedding_Generation.py    # Pinecone add / search / delete helpers

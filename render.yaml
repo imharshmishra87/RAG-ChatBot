@@ -11,15 +11,15 @@ services:
         sync: false
       - key: PINECONE_API_KEY
         sync: false
-      - key: HF_TOKEN
-        sync: false
       - key: DATABASE_URL
         sync: false
-      - key: EMBEDDING_BACKEND
-        value: hf_api
       - key: ENABLE_DOCS
         value: "false"
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
+      - key: EMBEDDING_MODEL
+        value: models/gemini-embedding-001
+      - key: EMBEDDING_DIMENSION
+        value: "384"
       - key: CORS_ORIGINS
         value: ""
