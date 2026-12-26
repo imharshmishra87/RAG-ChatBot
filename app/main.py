@@ -59,6 +59,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_referrer_policy(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
 app.include_router(chat.router)
 app.include_router(videos.router)
 app.mount("/app", StaticFiles(directory="widget", html=True), name="widget")
